@@ -1,0 +1,1 @@
+{"name": "拾光学园 · 独立学习版", "short_name": "拾光学园", "id": "./开始学习.html", "lang": "zh-CN", "start_url": "./开始学习.html", "scope": "./", "display": "standalone", "background_color": "#f6f6ef", "theme_color": "#087268", "icons": [{"src": "网页版/app192.png", "sizes": "192x192", "type": "image/png"}, {"src": "网页版/app512.png", "sizes": "512x512", "type": "image/png"}]}
