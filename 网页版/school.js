@@ -1503,6 +1503,86 @@ modules['./core']=module.exports
 ;
 const school=require('./core'),base='微信小程序/',aud=new Audio(),$=id=>document.getElementById(id),id='sg-share:'+new URL('.',location.href).pathname
 let timer,app,lastSaved=null,conflict=false
+function schoolMandarin(aud,notify,storageKey,library,scripts){
+ const synth=window.speechSynthesis,available=!!(synth&&window.SpeechSynthesisUtterance)
+ let pref={},epoch=0,current
+ try{pref=JSON.parse(localStorage.getItem(storageKey)||'{}')}catch{}
+ const lines=Object.create(null),english=new Set()
+ for(const {s,qs} of library.bank)for(const q of qs){
+  if(s.endsWith('e')){english.add(q.v);english.add(q.r);continue}
+  if(q.v)lines[q.v]=scripts[q.v]||q.t
+  if(q.r)lines[q.r]=scripts[q.r]||q.d
+ }
+ for(const [text,k] of Object.entries(library.say))if(!lines[k])lines[k]=scripts[k]||text
+ function score(v){
+  return /Xiaoxiao|晓晓/i.test(v.name)?100:/Natural|Neural|Online|Premium|Enhanced|自然|增强|精品/i.test(v.name)?90:/Tingting|Ting-Ting|婷婷|Google|Xiaoyi|Yaoyao|瑶瑶/i.test(v.name)?70:/Huihui|Desktop/i.test(v.name)?1:40
+ }
+ function voices(){return available?synth.getVoices().filter(v=>/^(?:zh[-_]CN|cmn[-_]CN|zh[-_]Hans(?:[-_]CN)?)$/i.test(v.lang)&&!/dialect|cantonese|粤语|方言|Sichuan|Liaoning|Shaanxi/i.test(v.name)).sort((a,b)=>score(b)-score(a)):[]}
+ function normalize(t){
+  return String(t).replace(/(\d+)\s*÷\s*(\d+)/g,'$1除以$2').replace(/(\d+)\s*:\s*(\d+)\s*分/g,'$1点$2分').replace(/着落/g,'卓落').replace(/长出(?=了|来|两|一|新|什|后|前|小|嫩|叶|根|花|芽)/g,'掌出').replace(/长大了/g,'掌大了').replace(/银行/g,'银杭').replace(/一行字/g,'一杭字').replace(/音乐/g,'音悦')
+    .replace(/(\d+)\s*分之\s*(\d+)/g,'$1分之$2')
+    .replace(/(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)(?!\d|\/)/g,'$2分之$1')
+    .replace(/(\d+(?:\.\d+)?)\s*%/g,'百分之$1')
+    .replace(/([0-9])\.(?=[0-9])/g,'$1点')
+    .replace(/(\d)\s*(km|cm|mm|kg|m|g|ml|L)([²³]?)(?![a-zA-Z])/gi,(_,n,u,p)=>n+(p==='²'?'平方':p==='³'?'立方':'')+({km:'千米',cm:'厘米',mm:'毫米',kg:'千克',m:'米',g:'克',ml:'毫升',l:'升'})[u.toLowerCase()])
+    .replace(/(\d+)\s*℃/g,'$1摄氏度').replace(/(\d+)°/g,'$1度')
+    .replace(/([0-9a-zA-Z²³)）∣|])\s*[-−－]/g,'$1减').replace(/([0-9a-zA-Z²³)）∣|])\s*[+＋]/g,'$1加')
+    .replace(/[-−－](?=[\d(a-zA-Z（])/g,'负').replace(/[＋+](?=[\d(a-zA-Z（])/g,'正')
+    .replace(/[∣|]([^∣|]+)[∣|]/g,'$1的绝对值')
+    .replace(/>=|≥/g,'大于等于').replace(/<=|≤/g,'小于等于')
+    .replace(/[×÷±＝=≠＜＞<>²³√π≈∠]/g,x=>({'×':'乘以','÷':'除以','±':'正负','＝':'等于','=':'等于','≠':'不等于','＜':'小于','＞':'大于','<':'小于','>':'大于','²':'的平方','³':'的立方','√':'根号','π':'派','≈':'约等于','∠':'角'})[x])
+    .replace(/[（(]([负正零一二三四五六七八九十0-9a-zA-Z加减乘除以点分之平方的]+)[）)]/g,'左括号$1右括号')
+    .replace(/[（(]\s*[）)]|_{2,}|□/g,'空格').replace(/。+，?/g,'。')
+ }
+ function stop(){epoch++;current=null;aud.pause();if(available)synth.cancel()}
+ function read(t,fallback,override){
+  stop()
+  const token=epoch,list=voices(),choice=override||pref
+  const voice=list.find(x=>x.voiceURI===choice.uri)||list[0]
+  const fail=()=>{if(epoch!==token)return;epoch++;current=null;if(fallback)fallback();else notify('请在设备语音设置中安装普通话语音包，再点试听。')}
+  if(!available||!voice&&synth.getVoices().length)return fail()
+  const a=current=new SpeechSynthesisUtterance(normalize(t).replace(/负(\d+分之)/g,'负的$1'))
+  if(voice)a.voice=voice
+  a.lang='zh-CN';a.rate=Number(choice.rate)||.93;a.pitch=1
+  a.onerror=fail;a.onend=()=>{if(current===a)current=null}
+  try{synth.speak(a)}catch{fail()}
+ }
+ function play(k,original){
+  const t=lines[k]||scripts[k]
+  if(!t||english.has(k)||!/[一-龥]/.test(t)){stop();return original()}
+  read(t,original)
+ }
+ function settings(){
+  stop()
+  const d=document.createElement('dialog');document.body.append(d)
+  d.style.cssText='margin:auto;width:min(90vw,400px);padding:20px;border:0;border-radius:20px;background:#f5fbf8;color:#16594f;font:16px/1.6 system-ui;box-sizing:border-box'
+  function add(tag,text){let x=document.createElement(tag);x.textContent=text;d.append(x);return x}
+  add('strong','普通话朗读')
+  add('p','数学、语文和中文讲解共用此音色。英语录音保持原样。')
+  const sel=add('select',''),rate=add('select','')
+  for(const x of [sel,rate])x.style.cssText='display:block;width:100%;background:white;color:#16463d;border:1px solid #accfc6;border-radius:10px;padding:10px;margin:10px 0;font-size:16px'
+  function fill(){
+   const v=sel.value||pref.uri,list=voices()
+   sel.replaceChildren(new Option('自动优选 · '+(list[0]?.name||'系统普通话'),''));for(const x of list)sel.add(new Option(x.name,x.voiceURI))
+   sel.value=list.some(x=>x.voiceURI===v)?v:''
+  }
+  fill();synth?.addEventListener('voiceschanged',fill)
+  for(const [n,r] of [['慢速 · 跟读',.78],['自然 · 推荐',.93],['标准速度',1],['稍快',1.1]])rate.add(new Option(n,r))
+  rate.value=pref.rate||.93
+  const get=()=>({uri:sel.value,rate:rate.value})
+  function btn(t,f){const x=add('button',t);x.style.cssText='margin:4px;padding:10px;border-radius:12px;border:none;background:#087268;color:white;font-size:15px';x.onclick=f}
+  btn('试听数学',()=>read('负数也可以比较大小。−4/5 和 −1.2，哪个更大？',null,get()))
+  btn('试听语文',()=>read('小蝌蚪先长出两条后腿。春风一吹，柳树就发芽了。',null,get()))
+  add('p','音色由这台设备提供，部分音色需要联网。朗读失败时，有原录音的题目会切回原声。')
+  btn('保存',()=>{pref=get();try{localStorage.setItem(storageKey,JSON.stringify(pref))}catch{notify('本次有效，浏览器未保存偏好')}d.close()})
+  btn('取消',()=>d.close())
+  d.onclose=()=>{stop();synth?.removeEventListener('voiceschanged',fill);d.remove()}
+  d.showModal()
+ }
+ return {read,stop,play,settings,normalize,voices,available}
+}
+
+const mandarin=schoolMandarin(aud,feedback,id+'-mandarin',require('./library'),{"a000":"听这个字，八。找出它的声母。","a001":"听这个字，坡。找出它的声母。","a002":"听这个字，猫。找出它的声母。","a003":"听这个字，风。找出它的声母。","a004":"听这个字，灯。找出它的声母。","a005":"听这个字，桃。找出它的声母。","a006":"听这个字，牛。找出它的声母。","a007":"听这个字，鹿。找出它的声母。","a008":"听这个字，哥。找出它的声母。","a009":"听这个字，科。找出它的声母。","a010":"听这个字，花。找出它的声母。","a011":"听这个字，鸡。找出它的声母。","a012":"听这个字，七。找出它的声母。","a013":"听这个字，西。找出它的声母。","a014":"听这个字，竹。找出它的声母。","a015":"听这个字，车。找出它的声母。","a016":"听这个字，书。找出它的声母。","a017":"听这个字，日。找出它的声母。","a018":"听这个字，早。找出它的声母。","a019":"听这个字，草。找出它的声母。","a020":"听这个字，伞。找出它的声母。","a021":"听这个字，鸭。找出它的声母。","a022":"听这个字，我。找出它的声母。","a023":"听这个字，妈。找出它的韵母。","a024":"听这个字，波。找出它的韵母。","a025":"听这个字，鹅。找出它的韵母。","a026":"听这个字，衣。找出它的韵母。","a027":"听这个字，鼓。找出它的韵母。","a028":"听这个字，鱼。找出它的韵母。","a029":"听这个字，白。找出它的韵母。","a030":"听这个字，杯。找出它的韵母。","a031":"听这个字，水。找出它的韵母。","a032":"听这个字，桃。找出它的韵母。","a033":"听这个字，口。找出它的韵母。","a034":"听这个字，牛。找出它的韵母。","a035":"听这个字，叶。找出它的韵母。","a036":"听这个字，月。找出它的韵母。","a037":"听这个字，耳。找出它的韵母。","a038":"听这个字，山。找出它的韵母。","a039":"听这个字，门。找出它的韵母。","a040":"听这个字，林。找出它的韵母。","a041":"听这个字，春。找出它的韵母。","a042":"听这个字，军。找出它的韵母。","a043":"听这个字，糖。找出它的韵母。","a044":"听这个字，灯。找出它的韵母。","a045":"听这个字，星。找出它的韵母。","a046":"听这个字，虫。找出它的韵母。","a047":"听一听，妈妈，妈。这个字读几声？","a048":"听一听，麻花，麻。这个字读几声？","a049":"听一听，小马，马。这个字读几声？","a050":"听一听，责骂，骂。这个字读几声？","a051":"听一听，八个，八。这个字读几声？","a052":"听一听，拔河，拔。这个字读几声？","a053":"听一听，把手，把。这个字读几声？","a054":"听一听，爸爸，爸。这个字读几声？","a055":"听一听，衣服，衣。这个字读几声？","a056":"听一听，阿姨，姨。这个字读几声？","a057":"听一听，椅子，椅。这个字读几声？","a058":"听一听，意思，意。这个字读几声？","a059":"跟我拼一拼。摸，凹，猫。找到对应的图。","a060":"跟我拼一拼。特，乌，兔。找到对应的图。","a061":"跟我拼一拼。鱼。找到对应的图。","a062":"跟我拼一拼。诗，乌，书。找到对应的图。","a063":"跟我拼一拼。呢，衣，袄，鸟。找到对应的图。","a064":"跟我拼一拼。喝，乌，啊，花。找到对应的图。","a065":"跟我拼一拼。摸，啊，马。找到对应的图。","a066":"跟我拼一拼。哥，乌，啊，瓜。找到对应的图。","a067":"看图，找出汉字，日。","a068":"日","a069":"看图，找出汉字，月。","a070":"月","a071":"看图，找出汉字，山。","a072":"山","a073":"看图，找出汉字，水。","a074":"水","a075":"看图，找出汉字，火。","a076":"火","a077":"看图，找出汉字，木。","a078":"木","a079":"看图，找出汉字，口。","a080":"口","a081":"看图，找出汉字，目。","a082":"目","a083":"看图，找出汉字，手。","a084":"手","a085":"看图，找出汉字，鱼。","a086":"鱼","a087":"看图，找出汉字，鸟。","a088":"鸟","a089":"看图，找出汉字，马。","a090":"马","a091":"日和月，可以拼出哪个字？","a092":"明","a093":"木和木，可以拼出哪个字？","a094":"林","a095":"女和子，可以拼出哪个字？","a096":"好","a097":"单人旁和木，可以拼出哪个字？","a098":"休","a099":"口和鸟，可以拼出哪个字？","a100":"鸣","a101":"小放在大上面，可以拼出哪个字？","a102":"尖","a103":"木和目，可以拼出哪个字？","a104":"相","a105":"门里一张口，可以拼出哪个字？","a106":"问","a107":"早上起床先做什么？","a108":"洗漱后吃早饭，再检查书包。","a109":"写字用哪个？","a110":"削好的铅笔放进笔袋。","a111":"上课想说话怎么做？","a112":"举手等老师请你发言。","a113":"打喷嚏要用什么遮挡？","a114":"用纸巾或手肘内侧，之后洗手。","a115":"每天带课本，用哪个装？","a116":"对照课表收好课本、文具。","a117":"想知道时间，应该看哪个？","a118":"学会看钟，提前准备不着急。","a119":"下课口渴了，选哪样？","a120":"记得带好水杯，喝完盖好。","a121":"放学遇到不认识的人来接，找谁帮忙？","a122":"留在学校找老师，等熟悉的接送人确认。","a123":"长针指十二，看看短针指向几。现在是几点？","a124":"1 点","a125":"2 点","a126":"3 点","a127":"4 点","a128":"5 点","a129":"6 点","a130":"7 点","a131":"8 点","a132":"9 点","a133":"10 点","a134":"11 点","a135":"12 点","a136":"听字母。A. 找到它的小写朋友。","a138":"听字母。B. 找到它的小写朋友。","a140":"听字母。C. 找到它的小写朋友。","a142":"听字母。D. 找到它的小写朋友。","a144":"听字母。E. 找到它的小写朋友。","a146":"听字母。F. 找到它的小写朋友。","a148":"听字母。G. 找到它的小写朋友。","a150":"听字母。H. 找到它的小写朋友。","a152":"听字母。I. 找到它的小写朋友。","a154":"听字母。J. 找到它的小写朋友。","a156":"听字母。K. 找到它的小写朋友。","a158":"听字母。L. 找到它的小写朋友。","a160":"听字母。M. 找到它的小写朋友。","a162":"听字母。N. 找到它的小写朋友。","a164":"听字母。O. 找到它的小写朋友。","a166":"听字母。P. 找到它的小写朋友。","a168":"听字母。Q. 找到它的小写朋友。","a170":"听字母。R. 找到它的小写朋友。","a172":"听字母。S. 找到它的小写朋友。","a174":"听字母。T. 找到它的小写朋友。","a176":"听字母。U. 找到它的小写朋友。","a178":"听字母。V. 找到它的小写朋友。","a180":"听字母。W. 找到它的小写朋友。","a182":"听字母。X. 找到它的小写朋友。","a184":"听字母。Y. 找到它的小写朋友。","a186":"听字母。Z. 找到它的小写朋友。","a188":"bat. ball. 听听开头的声音。","a190":"cat. cup. 听听开头的声音。","a192":"dog. duck. 听听开头的声音。","a194":"fish. fan. 听听开头的声音。","a196":"hat. hen. 听听开头的声音。","a198":"kite. key. 听听开头的声音。","a200":"leg. lion. 听听开头的声音。","a202":"map. milk. 听听开头的声音。","a204":"net. nose. 听听开头的声音。","a206":"pig. pen. 听听开头的声音。","a208":"red. run. 听听开头的声音。","a210":"sun. sit. 听听开头的声音。","a212":"top. ten. 听听开头的声音。","a214":"van. vest. 听听开头的声音。","a216":"wet. win. 听听开头的声音。","a218":"yes. yellow. 听听开头的声音。","a220":"zoo. zero. 听听开头的声音。","a232":"眼睛。眼睛。","a233":"知识。知识。","a234":"办法。办法。","a235":"海洋。海洋。","a236":"花园。花园。","a237":"松树。松树。","a238":"朋友。朋友。","a239":"辛苦。辛苦。","a240":"孩子。孩子。","a241":"星星。星星。","a242":"彩虹。彩虹。","a243":"外婆。外婆。","a244":"风景。风景。","a245":"山脚。山脚。","a246":"城市。城市。","a247":"井沿。井沿。","a248":"回答。回答。","a249":"口渴。口渴。","a250":"邻居。邻居。","a251":"队伍。队伍。","a252":"战士。战士。","a253":"扁担。扁担。","a254":"纸船。纸船。","a255":"祝福。祝福。","a268":"看着上面的拼音，试着连起来读。一声平，跟读“妈”。。选出对应的图片。","a269":"看着上面的拼音，试着连起来读。二声扬，跟读“麻”。。选出对应的图片。","a270":"看着上面的拼音，试着连起来读。三声拐弯，跟读“马”。。选出对应的图片。","a271":"看着上面的拼音，试着连起来读。四声降，跟读“骂”。。选出对应的图片。","a272":"看着上面的拼音，试着连起来读。一声平，跟读“八”。。选出对应的图片。","a273":"看着上面的拼音，试着连起来读。二声扬，跟读“拔”。。选出对应的图片。","a274":"看着上面的拼音，试着连起来读。三声拐弯，跟读“把”。。选出对应的图片。","a275":"看着上面的拼音，试着连起来读。四声降，跟读“爸”。。选出对应的图片。","a276":"看着上面的拼音，试着连起来读。一声平，跟读“衣”。。选出对应的图片。","a277":"看着上面的拼音，试着连起来读。二声扬，跟读“姨”。。选出对应的图片。","a278":"看着上面的拼音，试着连起来读。三声拐弯，跟读“椅”。。选出对应的图片。","a279":"看着上面的拼音，试着连起来读。四声降，跟读“意”。。选出对应的图片。","a617":"朗润。朗润。","a618":"酝酿。酝酿。","a619":"卖弄。卖弄。","a620":"喉咙。喉咙。","a621":"应和。应和。","a622":"嘹亮。嘹亮。","a623":"烘托。烘托。","a624":"静默。静默。","a625":"风筝。风筝。","a626":"抖擞。抖擞。","a627":"健壮。健壮。","a628":"花枝招展。花枝招展。","a629":"镶边。镶边。","a630":"响晴。响晴。","a631":"安适。安适。","a632":"着落。着落。","a633":"慈善。慈善。","a634":"肌肤。肌肤。","a635":"秀气。秀气。","a636":"宽敞。宽敞。","a637":"贮蓄。贮蓄。","a638":"澄清。澄清。","a639":"空灵。空灵。","a640":"地毯。地毯。","a641":"睫毛。睫毛。","a642":"衣裳。衣裳。","a643":"铃铛。铃铛。","a644":"粗犷。粗犷。","a645":"冷冽。冷冽。","a646":"静谧。静谧。","a647":"莅临。莅临。","a648":"吝啬。吝啬。","a649":"淅沥。淅沥。","a650":"干涩。干涩。","a651":"咄咄逼人。咄咄逼人。","a652":"造访。造访。","a653":"瘫痪。瘫痪。","a654":"暴怒。暴怒。","a655":"沉寂。沉寂。","a656":"捶打。捶打。","a657":"憔悴。憔悴。","a658":"央求。央求。","a659":"神色。神色。","a660":"敏感。敏感。","a661":"诀别。诀别。","a662":"烂漫。烂漫。","a663":"翻来覆去。翻来覆去。","a664":"喜出望外。喜出望外。","a665":"信服。信服。","a666":"分歧。分歧。","a667":"取决。取决。","a668":"一霎。一霎。","a669":"两全。两全。","a670":"拆散。拆散。","a671":"委屈。委屈。","a672":"水波粼粼。水波粼粼。","a673":"各得其所。各得其所。","a674":"嫩芽。嫩芽。","a675":"熬过。熬过。","a676":"责任。责任。","a677":"匿笑。匿笑。","a678":"沐浴。沐浴。","a679":"祷告。祷告。","a680":"姊妹。姊妹。","a681":"流转。流转。","a682":"徘徊。徘徊。","a683":"遮蔽。遮蔽。","a684":"心绪。心绪。","a685":"烦闷。烦闷。","a686":"菡萏。菡萏。","a687":"荫蔽。荫蔽。","a688":"倾斜。倾斜。","a689":"确凿。确凿。","a690":"轻捷。轻捷。","a691":"云霄。云霄。","a692":"倘若。倘若。","a693":"鉴赏。鉴赏。","a694":"啄食。啄食。","a695":"觅食。觅食。","a696":"博学。博学。","a697":"渊博。渊博。","a698":"人声鼎沸。人声鼎沸。","a699":"人迹罕至。人迹罕至。","a700":"恭敬。恭敬。","a701":"依稀。依稀。","a702":"回味。回味。","a703":"浩渺。浩渺。","a704":"徜徉。徜徉。","a705":"雕镂。雕镂。","a706":"镌刻。镌刻。","a707":"绚丽。绚丽。","a708":"屏风。屏风。","a709":"津津有味。津津有味。","a710":"心旷神怡。心旷神怡。","a711":"融为一体。融为一体。","a712":"历历在目。历历在目。","a713":"搓捻。搓捻。","a714":"绽开。绽开。","a715":"争执。争执。","a716":"惭愧。惭愧。","a717":"悔恨。悔恨。","a718":"激荡。激荡。","a719":"奥秘。奥秘。","a720":"拼凑。拼凑。","a721":"企盼。企盼。","a722":"截然不同。截然不同。","a723":"恍然大悟。恍然大悟。","a724":"混为一谈。混为一谈。","a725":"派遣。派遣。","a726":"殉职。殉职。","a727":"动机。动机。","a728":"极端。极端。","a729":"狭隘。狭隘。","a730":"热忱。热忱。","a731":"纯粹。纯粹。","a732":"佩服。佩服。","a733":"漠不关心。漠不关心。","a734":"麻木不仁。麻木不仁。","a735":"精益求精。精益求精。","a736":"见异思迁。见异思迁。","a737":"佃农。佃农。","a738":"劳碌。劳碌。","a739":"私塾。私塾。","a740":"周济。周济。","a741":"宽厚。宽厚。","a742":"仁慈。仁慈。","a743":"慰勉。慰勉。","a744":"不辍。不辍。","a745":"管事。管事。","a746":"支撑。支撑。","a747":"节衣缩食。节衣缩食。","a748":"任劳任怨。任劳任怨。","a749":"旌旗。旌旗。","a750":"阎罗。阎罗。","a751":"捷报。捷报。","a752":"泉台。泉台。","a753":"旧部。旧部。","a754":"烽烟。烽烟。","a755":"取义成仁。取义成仁。","a756":"血雨腥风。血雨腥风。","a757":"淡泊。淡泊。","a758":"宁静。宁静。","a759":"险躁。险躁。","a760":"枯落。枯落。","a761":"逗乐。逗乐。","a762":"消耗。消耗。","a763":"忧郁。忧郁。","a764":"懒惰。懒惰。","a765":"安详。安详。","a766":"乞丐。乞丐。","a767":"冤枉。冤枉。","a768":"叮嘱。叮嘱。","a769":"惩戒。惩戒。","a770":"悲楚。悲楚。","a771":"妄下断语。妄下断语。","a772":"提心吊胆。提心吊胆。","a773":"惬意。惬意。","a774":"孵化。孵化。","a775":"怦然。怦然。","a776":"雌鸽。雌鸽。","a777":"土坯。土坯。","a778":"诱饵。诱饵。","a779":"诞生。诞生。","a780":"聆听。聆听。","a781":"亢奋。亢奋。","a782":"按捺。按捺。","a783":"美味佳肴。美味佳肴。","a784":"风烛残年。风烛残年。","a785":"雾霭。雾霭。","a786":"缄默。缄默。","a787":"迁徙。迁徙。","a788":"赌注。赌注。","a789":"瞄准。瞄准。","a790":"狩猎。狩猎。","a791":"凋零。凋零。","a792":"顾忌。顾忌。","a793":"滑翔。滑翔。","a794":"盘旋。盘旋。","a795":"窥伺。窥伺。","a796":"狡黠。狡黠。","a797":"踪迹。踪迹。","a798":"鹭鸶。鹭鸶。","a799":"青鹞。青鹞。","a800":"老鹳。老鹳。","a801":"鳜鱼。鳜鱼。","a802":"翎毛。翎毛。","a803":"花鸨。花鸨。","a804":"庙宇。庙宇。","a805":"旗杆。旗杆。","a806":"拽满。拽满。","a807":"摇身一变。摇身一变。","a808":"神通广大。神通广大。","a809":"炫耀。炫耀。","a810":"称职。称职。","a811":"愚蠢。愚蠢。","a812":"妥当。妥当。","a813":"理智。理智。","a814":"诚实。诚实。","a815":"精致。精致。","a816":"呈报。呈报。","a817":"钦差。钦差。","a818":"滑稽。滑稽。","a819":"骇人听闻。骇人听闻。","a820":"随声附和。随声附和。","a821":"女娲。女娲。","a822":"荒凉。荒凉。","a823":"寂寞。寂寞。","a824":"蓬勃。蓬勃。","a825":"澄澈。澄澈。","a826":"沾手。沾手。","a827":"绵延。绵延。","a828":"神通。神通。","a829":"灵机一动。灵机一动。","a830":"雕像。雕像。","a831":"爱慕。爱慕。","a832":"虚荣。虚荣。","a833":"一起听故事，玩语文。","a834":"数一数，玩数学。","a835":"听英语，点图片。","a836":"你好呀！点一本书学语文，点积木学数学，点字母学英语。","a837":"点大图开始玩，想看视频就点小电视。","a838":"点一下图片就可以答题。","a839":"做对啦。点绿色按钮，继续下一题。","a840":"没关系。看看绿色的答案，下一次再试试。","a841":"再试一次。","a842":"这一轮完成啦！可以去看宠物了。","a843":"接下来是谁？","a844":"哪个更多？","a845":"哪个更少？","a846":"听听谁来了。","a847":"点一张卡开始。","a848":"先点一，再点二，一直点到九。","a849":"翻开卡片，找两张一样的。","a850":"哪一个和其他的不一样？","a851":"从小兔走到胡萝卜。点小兔旁边的空格，别碰到树。","a852":"点一张图卡，再找能和它拼起来的另一半。","a853":"点星星可以听声音。","a854":"哪个数字能组成十？","a855":"图里一共有几个？","a856":"哪个在中间？","a857":"从左开始，谁是第一？","a858":"从右开始，谁是第一？","a859":"哪一个是圆形？","a860":"找到正方形。","a861":"找到三角形。","a862":"剩下几个？","a863":"合起来有几个？"})
 function feedback(t){$('toast').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',2500)}
 function dom(n){
  const type=n.k,el=document.createElement(type==='img'?'img':type==='input'?'input':type==='video'||type==='audio'?type:n.a?'button':type==='t'?'span':'div')
@@ -1512,7 +1592,7 @@ function dom(n){
  if(type==='t')el.textContent=n.t
  if(type==='input'){if(['token','parentPin','confirmPin'].includes(n.field)){el.type='password';el.autocomplete='off'}if(['parentPin','confirmPin','giftCost','taskGoal','taskBonus'].includes(n.field))el.inputMode='numeric';if(['calendar','taskDate'].includes(n.field))el.type='date';el.value=n.val;el.placeholder=n.placeholder;el.oninput=e=>app.input(n.field,e.target.value);el.onkeydown=e=>{if(e.key==='Enter')app.enter()}}
  if(type==='video'||type==='audio'){el.src=n.src;el.controls=true;el.autoplay=true;el.onplaying=()=>app.media(true);el.onpause=el.onended=el.onwaiting=()=>app.media(false);el.playsInline=true}
- if(n.sound){let hold;el.title='长按听名称';el.onpointerdown=()=>{el.skip=false;hold=setTimeout(()=>{el.skip=true;aud.src=base+'snd'+vm[n.sound]+'/'+n.sound+'.mp3';aud.play().catch(()=>{})},490)};el.onpointerup=el.onpointercancel=()=>clearTimeout(hold);el.addEventListener('click',e=>{if(el.skip){e.stopImmediatePropagation();el.skip=false}},true)}
+ if(n.sound){let hold;el.title='长按听名称';el.onpointerdown=()=>{el.skip=false;hold=setTimeout(()=>{el.skip=true;mandarin.play(n.sound,()=>{aud.src=base+'snd'+vm[n.sound]+'/'+n.sound+'.mp3';aud.play().catch(()=>{})})},490)};el.onpointerup=el.onpointercancel=()=>clearTimeout(hold);el.addEventListener('click',e=>{if(el.skip){e.stopImmediatePropagation();el.skip=false}},true)}
  if(n.a)el.onclick=e=>{e.stopPropagation();app.tap(n.a)}
  if(n.ch)n.ch.forEach(x=>el.appendChild(dom(x)))
  return el
@@ -1523,6 +1603,11 @@ function draw(data,reset){
  main.className='shell page-'+data.page+(data.navs.length?' navpad':'')
  const nodes=[dom({k:'v',c:'header',ch:[data.header]}),dom({k:'v',c:'body',ch:data.body})]
  if(data.navs.length)nodes.push(dom({k:'v',c:'navs',ch:data.navs}))
+ if(['home','grade','quiz'].includes(data.page)){
+  const button=document.createElement('button')
+  button.className='tap chip';button.textContent='普通话设置';button.onclick=mandarin.settings
+  button.style.alignSelf='flex-end';nodes[1].insertBefore(button,nodes[1].firstChild)
+ }
  main.replaceChildren(...nodes)
  document.title=(data.page==='home'?'家庭学习空间':data.header.ch[1].t||'学习')+' · 拾光学园'
  window.scrollTo(0,reset?0:y)
@@ -1561,7 +1646,7 @@ const helpers={lan,pc,parent:location.hash==='#parent',guard:parentGuard,
  async request(){throw Error('分享版仅保存在本机')}
 }
 
-app=school({...helpers,wx:false,interest:location.hash==='#explore',chooseName:location.hash==='#students',help:()=>window.open("使用说明与迭代计划.html","_blank","noopener"),draw,read(){try{lastSaved=localStorage.getItem(id);if(lastSaved&&!localStorage.getItem(id+'-backup')&&!lastSaved.includes('"more":')){try{localStorage.setItem(id+'-backup',lastSaved)}catch{}}return JSON.parse(lastSaved||'{}')}catch{return {}}},write(data){try{let next=JSON.stringify(data);if(lastSaved===next)return;if(localStorage.getItem(id)!==lastSaved){if(!conflict)feedback('另一窗口已更新学习记录，请刷新本页后再练习。');conflict=true;return false}localStorage.setItem(id,next);lastSaved=next;if(lan){clearTimeout(autoTimer);autoTimer=setTimeout(()=>app.update(),650)}}catch{feedback('未能保存，请检查浏览器存储空间或无痕模式。');return false}},toast:feedback,narrate:window.speechSynthesis&&window.SpeechSynthesisUtterance?(t=>{aud.pause();window.speechSynthesis.cancel();let a=new SpeechSynthesisUtterance(t);a.lang='zh-CN';a.rate=.88;a.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))feedback('设备语音不可用，可播放讲解视频。')};window.speechSynthesis.speak(a)}):null,stop(){aud.pause();if(window.speechSynthesis)window.speechSynthesis.cancel()},play(k){if(!vm[k])return;aud.pause();aud.src=base+'snd'+vm[k]+'/'+k+'.mp3';aud.play().catch(e=>{if(e.name!=='AbortError')feedback('点一下“再听”播放声音。')})},print:()=>window.print(),open(f,s,callback){
+app=school({...helpers,wx:false,interest:location.hash==='#explore',chooseName:location.hash==='#students',help:()=>window.open("使用说明与迭代计划.html","_blank","noopener"),draw,read(){try{lastSaved=localStorage.getItem(id);if(lastSaved&&!localStorage.getItem(id+'-backup')&&!lastSaved.includes('"more":')){try{localStorage.setItem(id+'-backup',lastSaved)}catch{}}return JSON.parse(lastSaved||'{}')}catch{return {}}},write(data){try{let next=JSON.stringify(data);if(lastSaved===next)return;if(localStorage.getItem(id)!==lastSaved){if(!conflict)feedback('另一窗口已更新学习记录，请刷新本页后再练习。');conflict=true;return false}localStorage.setItem(id,next);lastSaved=next;if(lan){clearTimeout(autoTimer);autoTimer=setTimeout(()=>app.update(),650)}}catch{feedback('未能保存，请检查浏览器存储空间或无痕模式。');return false}},toast:feedback,narrate:mandarin.available?t=>mandarin.read(t):null,stop:mandarin.stop,play(k){mandarin.play(k,()=>{if(!vm[k])return;aud.pause();aud.src=base+'snd'+vm[k]+'/'+k+'.mp3';aud.play().catch(e=>{if(e.name!=='AbortError')feedback('点一下“再听”播放声音。')})})},print:()=>window.print(),open(f,s,callback){
  if(['wav','mp4'].includes(f.ext))callback(f.path)
  else{
  let hash=f.title.includes('气球岛')?'#'+({m:'M',e:'F',c:'Y'}[s[1]]||'Y'):''
