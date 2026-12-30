@@ -158,3 +158,22 @@ div,span,img,input,video{box-sizing:border-box}
 @media(min-width:680px){.stat6{width:calc(25% - 8px)}.prize6,.weak6{width:calc(50% - 9px)}.mini6{font-size:14px}.shortBtn6{padding:12px 22px}.shortBtn6 .col{flex-direction:row;align-items:center;gap:14px}.shortBtn6 .note{font-size:14px}.parentHero6{padding:22px 26px}}
 @media(max-width:389px){.shortBtn6{gap:6px;padding:10px 7px}.shortBtn6 .strong{font-size:14px}.shortBtn6 .smicon{width:21px;height:21px}.mini6{font-size:10px}.tab6{font-size:13px}}
 
+#grove{margin:auto;border:0;border-radius:24px;padding:0 14px 14px;width:min(94vw,570px);max-height:88vh;overflow:auto;background:#f1f6ed;color:#1b423c;font:16px/1.55 system-ui;box-sizing:border-box;overscroll-behavior:contain}
+#grove::backdrop{background:#122c3bbc}
+#grove header{position:sticky;top:0;z-index:1;padding:14px 0 9px;background:#f1f6ed}
+#grove section{background:white;margin:8px 0;padding:16px;border-radius:16px;overflow-wrap:anywhere}
+#grove h2,#grove h3,#grove h4,#grove p{margin:6px 0 10px}
+#grove h2{font-size:20px}#grove h3{font-size:18px}#grove p{font-size:15px;color:#405d59}
+#grove button{border:none;cursor:pointer;padding:10px 12px;min-height:42px;border-radius:12px;background:#087262;color:white;font:600 15px system-ui;margin:3px}
+#grove .soft{color:#135e53;background:#d9ede4}#grove .close{float:right;margin-top:-4px}
+#grove .tabs,#grove .badges,#grove .bars{display:flex;gap:4px;clear:both;justify-content:space-between;text-align:center}
+#grove .tabs button{padding:8px 3px;margin:0;flex:1;white-space:nowrap;font-size:14px}
+#grove .scene{border-radius:16px;background:linear-gradient(#d5f5ff,#fff8cd 78%,#dcedaf 78%);text-align:center;margin-bottom:12px;line-height:130px;height:130px}
+#grove .badges div{flex:1;border-radius:12px;background:#edf1ee;padding:6px 0;font-size:13px}
+#grove .badges .won,#grove .won div{background:#fff1c6;color:#874408}
+#grove .bars{align-items:end;margin:12px 0}#grove .bars div{flex:1}
+#grove i{display:block;border-radius:6px;background:#188574;width:65%;margin:auto}
+#grove label{display:block;margin-bottom:9px}
+#grove input,#grove select{display:block;width:100%;min-width:0;box-sizing:border-box;border:1px solid #98b3af;border-radius:9px;padding:10px;font:16px system-ui;color:inherit;background:white}
+#grove .scene{position:relative}#grove .fruit{position:absolute;font-size:18px;line-height:1;transform:translateX(-50%)}
+#grove progress{width:100%;accent-color:#188574;display:block;margin-bottom:8px}
