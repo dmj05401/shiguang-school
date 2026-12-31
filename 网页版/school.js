@@ -703,7 +703,7 @@ let activeGarden
  add(head('当天错题',note('当前待复习 '+e.errors+' 题')))
  if(z.past)add(note('另有 '+z.past+' 次历史答错，原记录只保留了知识点统计。'))
  if(!z.wrong.length&&!z.past)add(note('当天没有错题。'))
- for(let {course,w,k,c} of z.wrong.slice(0,moreDetails))add(card(note(G[course]+' · '+subjects[w.q.s[1]]+' · 当天错 '+k+' 次'),strong(w.q.topic),text(w.q.t),viewfig(w.q,false),text('上次作答　'+(c||'自行核对，未掌握')),strong('参考答案　'+w.q.a),text(w.q.d),note(w.stage===5?'目前已掌握':'目前待复习 · 第 '+w.stage+' 阶段')))
+ for(let {course,w,k,c} of z.wrong.slice(0,moreDetails))add(card(note(G[course]+' · '+subjects[w.q.s[1]]+' · 当天错 '+k+' 次'),strong(w.q.topic),w.reason&&note('最近错因 · '+w.reason),text(w.q.t),viewfig(w.q,false),text('上次作答　'+(c||'自行核对，未掌握')),strong('参考答案　'+w.q.a),text(w.q.d),note(w.stage===5?'目前已掌握':'目前待复习 · 第 '+w.stage+' 阶段')))
  if(Math.max(z.activities.length,z.tag.length,z.wrong.length)>moreDetails)add(btn('显示更多学习明细',()=>{moreDetails+=20;render()}))
  }
  function configure6(e){
@@ -890,11 +890,11 @@ let activeGarden
  if(showMore)add(note('选择年级后可切换上下册。各校教材顺序可能不同，请对照课本选专题。'),box('subgrid',['3','4','5','6','8','9'].map(x=>btn(G[x].slice(0,-2),()=>{pickGrade(pair[x]===g?g:x)},'wide'))))
  add(box('bar hint',[btn('档案与同步',via('family'),'link','book'),btn('学习报告',()=>top('report'),'link','report')]),note('当前档案　'+G[g]+' · '+display()))
  }else{
- heading=({parent:'家长中心',rewards:'任务与奖品',flash:'记忆挑战',students:'选择学生',explore:'百科探索馆',exhibit:'探索小课',stamps:'印章册',duo:'线索配对',family:'档案与同步',workbook:'写作工坊',plan:'学期计划',grade:G[g],subject:subjects[s[1]],library:'资料库',lab:'变式练习',topics:'专项练习',quiz:'闯关中',book:'错题本',report:'家长报告',pet:'我的家园',profile:'学员设置',watch:'课堂播放',puzzle:'专注力小岛',sheet:'打印预览',focus:'专注力训练',packs:'微信资料管理',detail:'学习笔记',award:'成长奖状',guide:'使用帮助'})[page]
+ heading=({field:'知识农场',mastery:'知识掌握地图',parent:'家长中心',rewards:'任务与奖品',flash:'记忆挑战',students:'选择学生',explore:'百科探索馆',exhibit:'探索小课',stamps:'印章册',duo:'线索配对',family:'档案与同步',workbook:'写作工坊',plan:'学期计划',grade:G[g],subject:subjects[s[1]],library:'资料库',lab:'变式练习',topics:'专项练习',quiz:'闯关中',book:'错题本',report:'家长报告',pet:'我的家园',profile:'学员设置',watch:'课堂播放',puzzle:'专注力小岛',sheet:'打印预览',focus:'专注力训练',packs:'微信资料管理',detail:'学习笔记',award:'成长奖状',guide:'使用帮助'})[page]
  if(['explore','library','report','book','pet','grade','subject'].includes(page))add(studentBar(page==='subject'?'grade':page))
  if(['library','report','book','pet'].includes(page))add(row(btn('切换年级',()=>top('home'),'link')))
  if(page==='quiz')add(bar(note(who()+'　·　'+G[g]),btn('切换学生',()=>switchPage('grade'),'chip')))
- const fn={parent:parentPage,rewards,flash:flashPage,students,explore,exhibit:exhibitPage,stamps,duo:pairPage,family,workbook,plan,grade,subject,topics,lab,quiz,book:review,library,pet,report,profile,focus:puzzle,puzzle,watch,sheet,packs,guide,award}[page]
+ const fn={field,mastery,parent:parentPage,rewards,flash:flashPage,students,explore,exhibit:exhibitPage,stamps,duo:pairPage,family,workbook,plan,grade,subject,topics,lab,quiz,book:review,library,pet,report,profile,focus:puzzle,puzzle,watch,sheet,packs,guide,award}[page]
  if(fn)fn()
  }
  const navitems=[['home','学园','home'],['library','资料','book'],['book','错题','wrong'],['pet','家园','pet'],['report','报告','report']]
@@ -1188,6 +1188,7 @@ let activeGarden
 
 
  function grade(){add(familyShortcut(),gardenLink())
+ add(row(btn('知识掌握地图',()=>{mapFilter='全部';go('mastery')},'chip selected'),btn('知识农场',via('field'),'chip')))
  add(bar(g==='0'?strong('幼升小'):row(...['123456789'.includes(g)?g:pair[g],'123456789'.includes(g)?pair[g]:g].map((x,i)=>btn(i?'下册':'上册',()=>{setG(x);top('grade')},g===x?'chip selected':'chip'))),btn('档案与同步',via('family'),'link','book')))
  
  if(p.plan){let z=schedule();add(card(strong(z.desc),row(btn('调整计划',openPlan,'chip'),btn('按计划练习',daily,'chip'))))}
@@ -1302,7 +1303,7 @@ let activeGarden
  let err=d.errors||(d.errors=[]),prior=err.find(e=>e[0]===q.id)
  if(prior){prior[1]++;prior[2]=z.choice}else err.push([q.id,1,z.choice])
  if(!w){w={q,times:0};p.wrong.push(w)}
- Object.assign(w,{times:w.times+1,stage:0,first:day(),next:day()+1,run:0})}
+ Object.assign(w,{reason:reasons[cause(q,z.choice)],confirmed:false,times:w.times+1,stage:0,first:day(),next:day()+1,run:0})}
  else if(w&&w.stage<5){
  w.run=(w.run||0)+1
  if(day()>=w.next){w.stage++;w.next=w.first+stages[w.stage];if(w.stage<5&&w.next<=day())w.next=day()+1;if(w.stage===5)w.next=null}
@@ -1333,6 +1334,74 @@ let activeGarden
  function next(){if(!qz.marked)return;stop();qz.i++
  if(qz.i===qz.qs.length){p.draft=null;store();render(true);if(g==='0')voice('这一轮完成啦！可以去看宠物了。');return}
  prepare();render(true);speak()}
+ const reasons=['审题遗漏','计算失误','概念不清','记忆不牢','顺序混淆','点错了']
+ const coaching=['圈出题目问什么，尤其注意“不、错误、至少”。','重写算式，先估范围，再用逆运算验算。','先用自己的话解释关键词，再举一个例子。','合上答案复述一遍，明天再试。','画箭头，标出第一步和最后一步。','选好后读一遍，再确认。']
+ function cause(q,x){
+  if(q.seq)return 4
+  if(/不属于|不正确|错误|至少|不符合|没有/.test(q.t))return 0
+  if(q.s[1]==='m'&&x&&Number.isFinite(+x)&&Number.isFinite(+q.a))return 1
+  return /字音|拼写|单词|哪年|背诵|默写|读音/.test(q.t+q.topic)?3:2
+ }
+ function reflection(w){
+  const i=reasons.indexOf(w.reason),a=i<0?2:i
+  return card(strong((w.confirmed?'我的错因 · ':'可能原因 · ')+reasons[a]),note(coaching[a]),note('点选最符合的一项'),chips(reasons,w.confirmed?w.reason:'',x=>{w.reason=x;w.confirmed=true;store();render()}))
+ }
+ function steps(q){
+  const t=q.t+' '+q.topic
+  let first='先看题目要找什么，再定位“'+q.topic+'”里的关键词。',second='先自己说出理由，再排除与题意冲突的说法。'
+  if(q.seq)second='找出起点和终点，再用先后关系连接中间各项。'
+  else if(q.s[1]==='m'){
+   first='把已知数和要求的量分开，检查单位是否一致。'
+   second=/^\d+\s*[＋+]\s*\d+/.test(q.t)&&g==='0'?'先数第一组，再接着数第二组。每点一下只数一个。':/^\d+\s*[−-]\s*\d+/.test(q.t)&&g==='0'?'从第一个数开始往回数，减几就往回走几步。':/平均|每份|除|÷/.test(t)?'画出相等的几份。总量 ÷ 份数得到每份量，再用乘法验算。':/面积/.test(t)?'画出图形并标上底和高，检查结果是否用了平方单位。':/方程|未知数/.test(t)?'把未知量记作 x，找两种表示同一个量的方法，再列等式。':/乘|×/.test(t)?'看看有几个相同的数相加。混合算式先算括号，再乘除后加减。':/加|减|[+−-]/.test(t)?'看清正负号和运算符，分步计算，再反过来验算。':'画图或列出数量关系，试着把结果代回题目。'
+  }else if(q.s[1]==='e')second='先看主语和时间词，再检查单复数、动词形式或单词拼写。'
+  else if(/历史|朝代|时期|战役/.test(subjects[q.s[1]]+t))second='先确定时代，再用人物、事件和影响交叉核对。'
+  else if(/道德|法治/.test(subjects[q.s[1]]))second='找出谁做了什么，再想对应的权利、义务或恰当做法。'
+  else if(/地理/.test(subjects[q.s[1]]))second='先看地点和方位，联系地形、气候或人类活动，检查因果关系。'
+  else if(/物理/.test(subjects[q.s[1]]))second='列出已知物理量和单位，再确定适用的规律和条件。'
+  else if(/化学/.test(subjects[q.s[1]]))second='分清物质名称、性质和实验现象，再核对变化前后有哪些不同。'
+  else if(/生物/.test(subjects[q.s[1]]))second='想想结构与功能的关系，或找出实验中唯一改变的条件。'
+  else if(/语文/.test(subjects[q.s[1]]))second='放回原句读一遍，检查字音、字形和上下文是否相符。'
+  if(/不正确|不属于|错误的是|不符合/.test(q.t))first='这是反向提问，先圈出否定词，别选成正确的一项。'
+  return q.clue?[q.clue,second]:[first,second]
+ }
+ function related(q,avoid=[]){
+  const key=v=>v.gen===undefined?v.t:v.t+'|'+v.a,used=new Set([q,...avoid].map(key)),out=[]
+  const push=v=>{let k=key(v);if(!used.has(k)&&out.length<3){used.add(k);out.push(v)}}
+  if(q.gen!==undefined){for(let i=0;i<45&&out.length<3;i++)push(mathq(q.gen,q.level,[]))}
+  else bank.forEach((d,i)=>{if(d.s===q.s&&d.name===q.topic)mix(d.qs.map((_,j)=>bankq(i,j))).forEach(push)})
+  return out
+ }
+ function hasPeers(q,z){
+  if(q.gen!==undefined)return true
+  return q.id.startsWith('b')&&bank.some(d=>d.s===q.s&&d.name===q.topic&&d.qs.some(v=>v.t!==q.t&&(!z||!z.qs.some(y=>y.t===v.t))))
+ }
+ function extend(q,z){
+  const a=related(q,z?z.qs:[])
+  if(!a.length)return toast('本专题没有更多不同题目，先试试原题复习。')
+  if(!z)return launch(a,'举一反三')
+  z.qs.splice(z.i+1,0,...a);next()
+ }
+ let mapFilter='全部'
+ function mastery(){
+  const data=new Map()
+  function entry(k){if(!data.has(k))data.set(k,{n:0,ok:0});return data.get(k)}
+  bank.forEach((d,i)=>{if(d.s[0]===g&&d.qs.length)entry(subjects[d.s[1]]+' · '+d.name).play=()=>startDeck(i)})
+  ;(names[g]||[]).forEach((t,i)=>entry(subjects.m+' · '+t).play=()=>launch(genSet(i,4),t))
+  for(const d of Object.values(p.log))for(const [k,v] of Object.entries(d.topics||{})){const a=entry(k);a.n+=v[0];a.ok+=v[1]}
+  const filters=['全部','需巩固','练习中','已掌握','未练习'],rows=[...data].map(([k,a])=>({...a,k,r:!a.n?4:a.ok/a.n<.6?1:a.n>=5&&a.ok/a.n>=.8?3:2})).sort((a,b)=>a.r-b.r)
+  add(card(strong(who()+' · '+G[g]),note('按本册累计答题统计。低于 60% 需巩固，至少 5 次且正确率达到 80% 算已掌握。'),chips(filters,mapFilter,x=>{mapFilter=x;render(true)})))
+  let visible=rows.filter(a=>mapFilter==='全部'||filters[a.r]===mapFilter)
+  if(!visible.length)add(note('这个分组还没有专题。'))
+  for(const a of visible)add(box('card masteryRow '+['','peach','sand','mint',''][a.r],[strong(a.k),box('skillMeter',[box('skillValue',[],null,{st:'width:'+(a.n?100*a.ok/a.n:0)+'%'})]),bar(note(filters[a.r]+' · '+a.ok+'/'+a.n+(a.n?' · '+Math.round(a.ok*100/a.n)+'%':'')),a.play&&btn('练一练',a.play,'chip'))]))
+ }
+ function field(){
+  const f=p.field||(p.field={basket:[0,0,0]}),plants=['萝卜','番茄','草莓'],fruit=['🥕','🍅','🍓']
+  const active=f.crop!=null,n=active?Math.min(4,Math.max(0,p.stars-f.start)):0
+  add(card(strong(who()+' · '+G[g]),note('答对 2 题后浇水，累计答对 4 题就能收获。离开也不会枯萎。')))
+  if(!active)add(card(strong('选一颗种子'),box('row seeds',plants.map((x,i)=>btn(fruit[i]+x,()=>{if(f.crop!=null)return;f.crop=i;f.start=p.stars;f.water=false;store();render()},'chip selected')))))
+  else add(box('card mint center farmPlot',[text(n===4&&f.water?fruit[f.crop]:f.water?'🌿':n?'🌱':'🟤','huge'),strong(plants[f.crop]+' · '+n+' / 4'),note('●'.repeat(n)+'○'.repeat(4-n)),n>=2&&!f.water?btn('浇水',()=>{f.water=true;store();render()},'primary'):n===4?btn('收获',()=>{if(f.crop==null||!f.water)return;f.basket[f.crop]++;f.crop=null;store();render();toast('收进果篮啦！')},'primary'):note(f.water?'再答对 '+(4-n)+' 题就成熟了':'再答对 '+(2-n)+' 题就能浇水')]))
+  add(btn('去知识地图练习',via('mastery'),'wide selected'),card(strong('我的果篮'),text(plants.map((x,i)=>fruit[i]+x+' × '+f.basket[i]).join('　'))))
+ }
  function quiz(){
  let z=qz;if(!z)return
  if(z.auto)return timed(z)
@@ -1348,7 +1417,12 @@ let activeGarden
  let readQ=()=> (q.s[1]==='e'&&io.originalRead?io.originalRead:io.narrate)(q.t+'。选项，'+z.choices.join('，'))
  let controls=row(!q.v&&io.narrate&&btn('听题',readQ,'chip','voiceon'),q.v&&btn('再听',()=>voice(q.v),'chip','voiceon'),q.gen!==undefined&&!z.marked&&btn('↻ 换一题',()=>{z.qs[z.i]=mathq(q.gen,q.level,z.qs);prepare();render();speak()},'chip selected'),q.s[0]==='0'&&q.f&&q.gen!==undefined&&q.gen!==10&&q.gen!==12&&btn('重新数',()=>{z.counted=[];render()},'chip'))
  add(card(note(subjects[q.s[1]]+' · '+q.topic),text(q.t,'question'),viewfig(q),controls))
- if(q.clue&&!z.marked)add(z.helpIndex===z.i?card(strong('线索'),text(q.clue)):btn('揭开一条线索',()=>{z.helpIndex=z.i;render()},'chip selected'))
+ if(!z.marked&&!z.flipped){
+  const n=z.hintAt===z.i&&z.hintId===q.id?z.hintCount:0
+  if(n)add(card(steps(q).slice(0,n).map((v,i)=>text((i+1)+' · '+v)),io.narrate&&btn('听提示',()=>io.narrate(steps(q).slice(0,n).join('。')),'chip','voiceon')))
+  if(n<2)add(btn(n?'再给一步':q.clue?'揭开一条线索':'分步提示',()=>{z.hintAt=z.i;z.hintId=q.id;z.hintCount=n+1;render()},'chip'))
+ }
+
  if(z.title==='真假侦探')add(strong('侦探记录　'+z.qs.map((x,i)=>z.hits[i]?'★':z.hits[i]===false?'◇':'☆').join('　')))
  if(z.choices.length){
  if(q.seq)add(note('按顺序点选　'+z.seq.join(' → ')),!z.marked&&btn('退一步',()=>{z.seq.pop();render()},'chip'))
@@ -1356,8 +1430,9 @@ let activeGarden
  }else if(!z.flipped)add(btn('写好或说完了，翻开核对',()=>{z.flipped=true;render();voice(q.r)},'primary'))
  if(z.marked||z.flipped){
  add(box('card '+(z.marked&&!ok?'peach':'mint'),[strong(z.marked?(ok?'答对了！＋2 金币':'再试试 · 已收入错题本'):'对照答案'),text(q.a,'answer'),q.script&&note(q.script),text(q.d),!q.r&&io.narrate&&btn('听讲解',()=>(q.s[1]==='e'&&io.originalRead?io.originalRead:io.narrate)(q.a+'。'+q.d),'chip','voiceon'),q.r&&btn('听讲解',()=>voice(q.r),'chip','voiceon')]))
+ if(z.marked&&!ok){const w=p.wrong.find(v=>v.q.id===q.id);if(w)add(reflection(w))}
  if(!z.marked)add(row(btn('还不熟',()=>mark(false)),btn('答对了',()=>mark(true),'primary')))
- else add(box('row nextDock',[btn(z.i+1===z.qs.length?'看结果 ›':'下一题 ›',next,'primary'),q.gen!==undefined&&btn('同类再练 3 题',()=>{z.qs.push(...genSet(q.gen,3,q.level,[q]));next()})]))
+ else add(box('row nextDock',[btn(z.i+1===z.qs.length?'看结果 ›':'下一题 ›',next,'primary'),!z.hunt&&!q.taskDate&&hasPeers(q,z)&&btn('举一反三',()=>extend(q,z),'chip')]))
  }
  }
 
@@ -1415,7 +1490,7 @@ let activeGarden
  let rows=(revKind==='待掌握'?pending():revKind==='到期'?due():revKind==='已掌握'?p.wrong.filter(w=>w.stage===5):p.wrong).filter(w=>wrongFilter==='全部'||subjects[w.q.s[1]]===wrongFilter).sort((a,b)=>(a.next||99999)-(b.next||99999))
  if(!rows.length){add(card(text('没有符合条件的错题。'),btn('回学园练习',()=>top('grade'),'primary')));return}
  add(row(btn('复练 '+Math.min(8,rows.length)+' 题',()=>reviewRun(rows),'primary'),btn('整理错题卷',()=>preview(rows.map(w=>w.q),'错题复习'))))
- add(rows.slice(0,limitRows).map(w=>card(bar(text(w.q.topic,'strong'),note('错 '+w.times+' 次')),text(w.q.t),note(w.stage===5?'已掌握':'下次复习 '+date(w.next)+'　·　完成 '+w.stage+' / 5'),row(btn('练原题',()=>reviewRun([w]),'chip'),w.q.gen!==undefined&&btn('同类变式',()=>launch(genSet(w.q.gen,3,w.q.level,[w.q]),'变式练习'),'chip')))))
+ add(rows.slice(0,limitRows).map(w=>card(bar(text(w.q.topic,'strong'),note('错 '+w.times+' 次')),text(w.q.t),w.reason&&note((w.confirmed?'我的错因 · ':'可能原因 · ')+w.reason),note(w.stage===5?'已掌握':'下次复习 '+date(w.next)+'　·　完成 '+w.stage+' / 5'),row(btn('练原题',()=>reviewRun([w]),'chip'),hasPeers(w.q)&&btn('举一反三',()=>extend(w.q),'chip')))))
  if(rows.length>limitRows)add(btn('更多错题',()=>{limitRows+=20;render()}))
  }
  function report(){add(familyShortcut())
@@ -1435,7 +1510,7 @@ let activeGarden
  function profile(){
  add(btn('档案与同步',via('family')),card(strong('学生昵称'),input(editName,'输入昵称，不用真实姓名','name'),strong('头像'),row(pets.map((x,i)=>box('petpick '+(editAvatar===i?'picked':''),[img('pet'+i,'av')],()=>{editAvatar=i;render()}))),btn('保存',finishRename,'primary'),note('修改会应用到这个学生的各学期，成绩和错题保留。')))
  }
- function pet(){add(row(btn("任务与奖品",via("rewards")),btn("专注小游戏",via("focus"),"chip selected"),btn("我的奖状",via("award"),"chip")))
+ function pet(){add(row(btn('知识农场',via('field'),'chip selected'),btn('知识掌握地图',via('mastery'),'chip')));add(row(btn("任务与奖品",via("rewards")),btn("专注小游戏",via("focus"),"chip selected"),btn("我的奖状",via("award"),"chip")))
  if(!io.wx)add(card(strong('小熊游乐场'),row(files.map((f,i)=>f.ext==='html'&&f.title.includes('小熊')&&btn(f.title.split('-')[0],()=>openFile(i),'primary'))),note('独立小游戏在新页面打开，进度与学园分开。')))
  const d=stats(),deco=['🌷','🐻','🎈','🏡'],prices=[6,10,14,20],rank=1+Math.floor(p.feed/3)
  add(box('petroom',[text('Lv.'+rank+'　'+pets[p.pet],'h1'),img('pet'+p.pet,'petimg'),text(p.room.map(i=>deco[i]).join(' ')||'✧　✧　✧','roomthings'),text('★ '+p.stars+' 颗星　·　金币 '+money6(house.uid(p)),'strong')]))
