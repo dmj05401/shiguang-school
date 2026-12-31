@@ -4,27 +4,50 @@ ort.env.wasm.numThreads=1
 ort.env.wasm.wasmPaths=new URL('./',location.href).href
 const remote='https://huggingface.co/csukuangfj/vits-zh-hf-fanchen-C/resolve/main/vits-zh-hf-fanchen-C.onnx'
 const cacheKey=new URL('fanchen-77c4bf60.onnx',location.href).href
+// Cache Storage requires HTTPS. LAN phones use IndexedDB instead.
+function disk(value){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open('teacher-weights',1)
+  req.onupgradeneeded=()=>req.result.createObjectStore('models')
+  req.onerror=()=>reject(req.error)
+  req.onsuccess=()=>{
+   const db=req.result,tx=db.transaction('models',value?'readwrite':'readonly'),store=tx.objectStore('models')
+   const op=value?store.put(value,cacheKey):store.get(cacheKey)
+   tx.oncomplete=()=>{db.close();resolve(op.result)}
+   tx.onabort=()=>{db.close();reject(tx.error)}
+  }
+ })
+}
+async function download(url,local){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),180000)
+ try{
+  const r=await fetch(url,{credentials:local?'same-origin':'omit',referrerPolicy:'no-referrer',signal:controller.signal})
+  if(!r.ok)throw Error('下载失败')
+  return new Response(await r.arrayBuffer())
+ }finally{clearTimeout(timer)}
+}
+let persisted=false
 async function weights(file){
- const local=location.protocol==='http:'
+ const local=location.protocol==='http:'||location.port==='8764'
  const cache=await self.caches?.open('teacher-model-1').catch(()=>null)
- const stored=!file&&await cache?.match(cacheKey)
- let res=stored
- if(file)res=new Response(file)
- if(!res){
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),120000)
-  try{
-   const r=await fetch(local?'./model.onnx':remote,{credentials:local?'same-origin':'omit',referrerPolicy:'no-referrer',signal:controller.signal})
-   if(!r.ok)throw Error('下载失败')
-   res=new Response(await r.arrayBuffer())
-  }finally{clearTimeout(timer)}
+ let stored=!file&&await cache?.match(cacheKey).catch(()=>null)
+ if(!file&&!stored){
+  const data=await disk().catch(()=>null)
+  if(data)stored=new Response(data)
  }
+ let res=file?new Response(file):stored
+ if(!res)res=local?await download('./model.onnx',true):await download(remote.replace('huggingface.co','hf-mirror.com'),false).catch(()=>download(remote,false))
  const bytes=await res.arrayBuffer()
  if(bytes.byteLength!==121266652)throw Error('模型大小不符')
  if(self.crypto.subtle){
   const id=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('')
   if(id!=='77c4bf60602d7d83f0e320063d15655e3bfc51d25b728d727203cd13e77521ab')throw Error('模型校验未通过')
  }else if(file)throw Error('请在 HTTPS 页面导入')
- if(!stored)await cache?.put(cacheKey,new Response(bytes)).catch(()=>{})
+ persisted=!!stored
+ if(!stored){
+  try{await cache.put(cacheKey,new Response(bytes));persisted=true}
+  catch{await disk(bytes).then(()=>persisted=true,()=>{})}
+ }
  return new Uint8Array(bytes)
 }
 let active,loading
@@ -47,13 +70,19 @@ async function render(session,text){
  return result.y.data.slice()
 }
 let pending=Promise.resolve()
-onmessage=({data:{id,text,file}})=>{
+let prepared
+onmessage=({data:{id,text,file,warm}})=>{
+ if(warm){
+  prepared=weights().catch(e=>{prepared=null;throw e})
+  prepared.then(()=>{if(persisted)prepared=null;postMessage({warm:true})},()=>postMessage({warmError:true}))
+  return
+ }
  active=id
  if(text==null)return
  if(file)loading=null
  pending=pending.then(async()=>{
   if(active!==id)return
-  if(!loading)loading=weights(file).then(bytes=>ort.InferenceSession.create(bytes,{executionProviders:['wasm']})).catch(e=>{loading=null;throw e})
+  if(!loading){const bytesPromise=file?weights(file):prepared||weights();prepared=null;loading=bytesPromise.then(bytes=>ort.InferenceSession.create(bytes,{executionProviders:['wasm']})).catch(e=>{loading=null;throw e})}
   const session=await loading
   if(active!==id)return
   if(!text)return postMessage({id,ready:true})

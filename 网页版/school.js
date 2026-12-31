@@ -1560,8 +1560,22 @@ function schoolMandarin(aud,notify,storageKey,library,scripts){
 
  const familyNet=location.protocol==='http:'
  const enabledKey=storageKey+'-engine-v1'
- let dynamic=familyNet,worker,context,playing=[],timerAI,job
- try{dynamic=familyNet||localStorage.getItem(enabledKey)==='yes'}catch{}
+ let dynamic=false,worker,context,playing=[],timerAI,job
+ function warmVoice(){
+  if(dynamic||worker||location.protocol==='file:'||pref?.uri&&pref.uri!=='teacher')return
+  try{
+   const w=worker=new Worker('网页版/teacher/speak.js?v=2')
+   w.onerror=()=>{if(worker===w){worker=null;w.terminate();job?.failed()}}
+   w.onmessage=({data})=>{
+    if(data.warm){dynamic=true;return}
+    if(data.warmError){if(worker===w&&!job){worker=null;w.terminate()}return}
+    if(data.id===epoch)job?.receive(data)
+   }
+   w.postMessage({warm:true})
+  }catch{}
+ }
+ setTimeout(warmVoice,500)
+ window.addEventListener('online',warmVoice)
  function cancelAI(){
   clearTimeout(timerAI)
   for(const p of playing){p.onended=null;try{p.stop()}catch{}}
@@ -1585,7 +1599,7 @@ function schoolMandarin(aud,notify,storageKey,library,scripts){
     context.resume().catch(failed)
    }
    if(!worker){
-    worker=new Worker('网页版/teacher/speak.js')
+    worker=new Worker('网页版/teacher/speak.js?v=2')
     worker.onerror=()=>job?.failed()
     worker.onmessage=({data})=>{if(data.id===epoch)job?.receive(data)}
     notify(familyNet?'正在从家庭电脑加载语音包…':'正在准备 AI 老师语音…')
@@ -1629,7 +1643,7 @@ function schoolMandarin(aud,notify,storageKey,library,scripts){
   p.onended=done;p.onerror=done;p.play().catch(done)
  }
  function engineSettings(add,btn){
-  const note=add('p',dynamic?'动态 AI 朗读已启用。首次加载需要一点时间。':'随机题和未预录讲解可用同一位 AI 老师在设备上合成。首次下载约 121 MB，建议连接 Wi-Fi。')
+  const note=add('p',dynamic?'AI 老师已就绪。':'默认自动准备 AI 老师，首次约 121 MB，建议使用 Wi-Fi。准备期间使用预录或系统朗读。')
   function prepare(file){
    stop();note.textContent='正在加载语音包，请保持页面打开…'
    synthesize('',1,null,file,ok=>{if(ok)trial.disabled=false;note.textContent=ok?'语音包已就绪，选择 AI 普通话老师后保存。':'加载失败，请检查网络和存储空间或手动导入。'})
