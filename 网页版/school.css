@@ -158,6 +158,67 @@ div,span,img,input,video{box-sizing:border-box}
 @media(min-width:680px){.stat6{width:calc(25% - 8px)}.prize6,.weak6{width:calc(50% - 9px)}.mini6{font-size:14px}.shortBtn6{padding:12px 22px}.shortBtn6 .col{flex-direction:row;align-items:center;gap:14px}.shortBtn6 .note{font-size:14px}.parentHero6{padding:22px 26px}}
 @media(max-width:389px){.shortBtn6{gap:6px;padding:10px 7px}.shortBtn6 .strong{font-size:14px}.shortBtn6 .smicon{width:21px;height:21px}.mini6{font-size:10px}.tab6{font-size:13px}}
 
+
+/* Compact school dashboard and persistent quiz controls */
+.page-home .grades,.places{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.page-home .grade,.places>button{width:100%;display:flex;align-items:center;text-align:left;min-width:0;border:0;gap:9px;min-height:94px;padding:10px;border-radius:19px;cursor:pointer}
+.places .haven{background:#ffe2bb;color:#633717}
+.places .exhibit{color:#fff}
+.places .cabin,.places .atlas{width:64px;height:64px;object-fit:contain}
+.places .exSub{font-size:13px}
+.places .exArrow{display:none}
+.page-quiz .nextDock{position:fixed;z-index:55;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:850px;background:#fffdf9;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #d6e5dd;box-shadow:0 -5px 14px #224c4010;flex-wrap:nowrap;display:flex}
+.page-quiz .nextDock .tap{flex:1;min-width:0;min-height:48px}
+.page-quiz .nextDock .primary{order:2;flex:1.6;font-size:18px}
+.page-quiz .body:has(.nextDock){padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+@media(max-width:650px){
+ .shell:is(.page-home,.page-quiz){padding-inline:12px}
+ .shell:is(.page-home,.page-quiz) .header{padding:7px 0}
+ .shell:is(.page-home,.page-quiz) .body{gap:8px}
+ .page-home .learner{padding:7px 12px;min-height:52px;background:#fff;border-radius:17px}
+ .page-home .section{margin:0;min-height:28px}
+ .page-home .grades,.places{gap:8px}
+ .page-home .grade,.places>button{min-height:77px;padding:8px;gap:5px;border-radius:16px}
+ .page-home .gradeart,.places .atlas,.places .cabin{height:52px;width:48px;object-fit:contain}
+ .page-home .gradename,.places .exTitle,.places .strong{font-size:16px;line-height:1.35}
+ .page-home .grade .desc,.page-home .grade .arrow,.places .exSub{display:none}
+ .places .exTitle:after{content:'每日新发现';display:block;font-size:12px;font-weight:400;color:#d6f9e6;margin-top:4px}
+ .page-home .smalltag,.places .note{font-size:12px}
+ .page-home .shortBtn6{min-height:52px;padding:8px;gap:7px}
+ .page-home .body>.row .chip{width:100%}
+ .page-home .body>.card{gap:5px;padding:9px}
+ .page-home .body>.card .row .chip{width:auto;padding:6px 8px}
+ .page-home .body>.card .row{gap:4px}
+ .page-home .body>.word.note{display:none}
+ .page-quiz .body>.bar{min-height:22px}
+ .page-quiz .card{padding:11px;gap:7px;border-radius:16px}
+ .page-quiz .question{line-height:1.42;font-size:19px}
+ .page-quiz .answers{gap:7px}
+ .page-quiz .choice{min-height:50px;line-height:1.35;padding:9px 6px}
+ .page-quiz .kid .choice{min-height:60px}
+ .page-quiz .diagram{max-height:18dvh;object-fit:contain}
+ .page-quiz .header .chip,.page-home .header .chip{padding:7px;font-size:12px}
+}
+@media(max-width:365px){
+ .page-home .gradeart,.places .atlas,.places .cabin{width:36px}
+ .page-home .gradename,.places .exTitle{font-size:14px}
+ .page-home .grade,.places>button{min-height:68px;padding:6px}
+ .page-home .learner .note,.page-home .shortBtn6 .note{display:none}
+}
+
+
+@media(max-width:650px){
+ .shell.page-home.navpad{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+ .shell.page-home .body{gap:6px;padding-bottom:0}
+ .page-home .learner{padding-block:4px}
+ .page-home .grade,.places>button{min-height:70px}
+ .page-home .body>.card{padding:7px 9px}
+ .page-home .hint small{color:#526968;font-size:12px}
+ .page-home .body>.card .row .chip{min-height:34px}
+ .page-home .shortcut6 .shortBtn6{min-height:48px;padding:7px}
+ .page-home .body>.card .bar{gap:3px}
+ .page-home .body>.card .bar .word{font-size:13px}
+}
 #grove{margin:auto;border:0;border-radius:24px;padding:0 14px 14px;width:min(94vw,570px);max-height:88vh;overflow:auto;background:#f1f6ed;color:#1b423c;font:16px/1.55 system-ui;box-sizing:border-box;overscroll-behavior:contain}
 #grove::backdrop{background:#122c3bbc}
 #grove header{position:sticky;top:0;z-index:1;padding:14px 0 9px;background:#f1f6ed}
