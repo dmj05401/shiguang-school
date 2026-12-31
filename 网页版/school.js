@@ -1560,15 +1560,15 @@ function schoolMandarin(aud,notify,storageKey,library,scripts){
 
  const familyNet=location.protocol==='http:'
  const enabledKey=storageKey+'-engine-v1'
- let dynamic=false,worker,context,playing=[],timerAI,job
+ let voiceStatus,dynamic=false,worker,context,playing=[],timerAI,job
  function warmVoice(){
   if(dynamic||worker||location.protocol==='file:'||pref?.uri&&pref.uri!=='teacher')return
   try{
    const w=worker=new Worker('网页版/teacher/speak.js?v=2')
    w.onerror=()=>{if(worker===w){worker=null;w.terminate();job?.failed()}}
    w.onmessage=({data})=>{
-    if(data.warm){dynamic=true;return}
-    if(data.warmError){if(worker===w&&!job){worker=null;w.terminate()}return}
+    if(data.warm){dynamic=true;voiceStatus?.(true);return}
+    if(data.warmError){voiceStatus?.(false);if(worker===w&&!job){worker=null;w.terminate()}return}
     if(data.id===epoch)job?.receive(data)
    }
    w.postMessage({warm:true})
@@ -1655,6 +1655,11 @@ function schoolMandarin(aud,notify,storageKey,library,scripts){
    btn('导入模型',()=>{const f=document.createElement('input');f.type='file';f.accept='.onnx';f.onchange=()=>{if(f.files[0])prepare(f.files[0])};f.click()})
   }
   const trial=btn('试听动态题',()=>{stop();synthesize(teacherText('请计算，'+(Math.floor(Math.random()*8)+1)+'加三等于几？'),.93,()=>note.textContent='请先加载动态语音包。')});trial.disabled=!dynamic
+  voiceStatus=ok=>{
+   if(!note.isConnected){voiceStatus=null;return}
+   trial.disabled=!ok
+   note.textContent=ok?'AI 老师已就绪。':'自动加载失败，已切换到系统朗读。可检查网络后重新加载。'
+  }
  }
 
  function stop(){epoch++;cancelAI();if(recording){recording.pause();recording=null}current=null;aud.pause();if(available)synth.cancel()}
