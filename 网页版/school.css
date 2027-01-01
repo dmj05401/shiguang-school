@@ -571,6 +571,77 @@ div,span,img,input,video{box-sizing:border-box}
  .page-reader .story18{line-height:1.43}
  .page-reader .folio18 .story18{max-height:39dvh;overflow:auto}
 }
+
+/* 风铃商街与创想港 */
+.jetty21,.belt21,.district21,.tools21{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cross21{display:flex;align-items:center;padding:4px;gap:4px;border-radius:15px;border:1px solid #964e2126;box-shadow:0 3px 0 #5b5f4f25;overflow:hidden;background:#ffdea2;color:#733917;justify-content:center}
+.cross21 .store21{width:36%;max-width:96px;border-radius:11px}
+.cross21 .strong{color:inherit;font-size:clamp(13px,3.7vw,17px);white-space:nowrap}
+.side211{background:#c1e5fb;color:#14466b}
+.shell.page-port{min-height:calc(100dvh - 32px);padding:0 8px 6px;background:linear-gradient(#d5eef1,#f0f5e2 66%,#f9ecce)}
+.shell.page-port:has(.district21 .place21:first-child canvas){background:linear-gradient(#c7e9ed,#ebf4ee 65%,#ffefd1)}
+.shell.page-port .body{width:100%;max-width:610px;margin:auto;gap:10px;padding:8px 10px}
+.page-port .header{min-height:42px;padding:5px 8px}
+.page-port .tap{font-size:15px;padding:8px 10px;min-height:42px;border-radius:15px}
+.bayTop21,.brief21{display:flex;justify-content:space-between;align-items:center;gap:7px}
+.bayTop21 .col{text-align:center;align-items:center;gap:1px}
+.bayTop21 .strong{font-size:18px;color:#104e55}
+.bayTop21 .note{font-size:13px}
+.brief21{background:#fffdf4;border-radius:15px;padding:8px 10px;font-size:16px;line-height:1.48}
+.brief21 .tap{flex-shrink:0}
+.page-port .place21{display:grid;grid-template-columns:1fr auto;gap:4px 0;padding:0;align-items:center;background:#fffdf5;box-shadow:0 3px 0 #22687128;overflow:hidden;border:1px solid #5b888f20}
+.place21 .strong{color:#214b50;font-size:16px;margin:1px 0 7px 7px;text-align:left}
+.rating21{font-size:14px;margin:0 7px 6px 0;color:#955016;font-weight:700}
+.store21{display:block;grid-column:1/-1;width:100%;max-height:min(145px,14dvh);object-fit:cover}
+.stage21{display:block;align-self:center;border-radius:20px;max-width:min(100%,65dvh);width:100%;box-shadow:0 3px 0 #4067612b}
+.sheet21{display:flex;flex-direction:column;gap:8px;background:#fffdf5;border:1px solid #cfded2;box-shadow:0 3px 0 #a3976724;border-radius:20px;padding:12px}
+.knobs21{display:flex;flex-direction:column;gap:6px}
+.buttons21{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}
+.page-port .buttons21 .tap{min-width:0;padding:6px 2px}
+.buttons21:has(.tap:nth-child(4)) .tap{font-size:20px;font-weight:bold}
+.step21{display:grid;align-items:center;gap:4px;grid-template-columns:1fr 49px 48px 49px;text-align:center}
+.step21 .note{text-align:left;font-size:16px;color:#354f5b}
+.step21 .strong{font-size:20px}
+.step21 .tap{font-size:22px;font-weight:bold;line-height:1;padding:3px}
+.meter21{color:#155a5c;font-size:16px;font-weight:700;text-align:center;padding-bottom:7px;border-bottom:1px dashed #b9d5ce}
+.tools21{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.page-port .tools21 .tap{padding:6px 1px}
+.page-port .belt21{grid-template-columns:2fr 3fr}
+@media(max-width:610px),(max-height:795px){
+ .shell.page-port .body{gap:7px;padding:5px}
+ .page-port .tap{font-size:14px;min-height:38px;padding:6px 8px}
+ .page-port .place21{padding:0;gap:2px}
+ .place21 .strong{font-size:14px}.rating21{font-size:12px}
+ .district21{gap:8px}
+ .sheet21{padding:9px;gap:6px}
+ .bayTop21 .strong{font-size:16px}.bayTop21 .note{font-size:12px}
+ .store21{max-height:11.6dvh}
+ .page-port .brief21,.page-port .meter21{font-size:15px}
+ .shell.page-island:has(.jetty21) .map20{max-width:min(100%,51dvh)}
+}
+@media(max-height:705px),(max-width:355px){
+ .shell.page-port .body,.shell.page-island:has(.jetty21) .body{gap:5px;padding:3px}
+ .page-port .header{min-height:36px}
+ .page-port .stage21{max-width:min(100%,56dvh)}
+ .page-port .store21{max-height:9.4dvh}
+ .page-port .tap{font-size:13px;min-height:36px}
+ .place21 .strong{font-size:13px;margin-left:4px}.rating21{font-size:11px;margin-right:4px}
+ .page-port .step21 .tap{font-size:20px}
+ .shell.page-island:has(.jetty21) .map20{max-width:min(100%,45dvh)}
+ .brief21,.sheet21{padding:6px 8px}
+}
+
+.page-port .place21{border-radius:15px}
+.page-port .store21{object-fit:fill}
+.page-port .actions21{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.page-port .actions21 .tap{padding:6px 2px}
+.pixels22{display:grid;align-self:center;width:min(100%,43dvh,400px);border:4px solid #296877;box-shadow:0 4px 0 #15445444;border-radius:12px;overflow:hidden;touch-action:manipulation}
+.dot22{appearance:none;border:0;display:block;aspect-ratio:1;box-shadow:inset 0 0 0 .6px #2a54583d;width:100%;min-width:0;min-height:0;padding:0;border-radius:0}
+.ink22{display:grid;gap:4px;grid-template-columns:repeat(8,minmax(0,1fr))}
+.paint22{padding:0;min-width:0;min-height:36px;border-radius:13px;text-align:center;font-size:16px;font-weight:800;color:white}
+.paint22:first-child{color:#1e4c62}
+.picked22{box-shadow:0 0 0 2px #184751,inset 0 0 0 2px white}
+@media(max-height:700px){.page-port .store21{max-height:9.7dvh}.pixels22{width:min(100%,42dvh)}}
 #grove{margin:auto;border:0;border-radius:24px;padding:0 14px 14px;width:min(94vw,570px);max-height:88vh;overflow:auto;background:#f1f6ed;color:#1b423c;font:16px/1.55 system-ui;box-sizing:border-box;overscroll-behavior:contain}
 #grove::backdrop{background:#122c3bbc}
 #grove header{position:sticky;top:0;z-index:1;padding:14px 0 9px;background:#f1f6ed}
