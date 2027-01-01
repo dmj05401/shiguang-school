@@ -642,6 +642,55 @@ div,span,img,input,video{box-sizing:border-box}
 .paint22:first-child{color:#1e4c62}
 .picked22{box-shadow:0 0 0 2px #184751,inset 0 0 0 2px white}
 @media(max-height:700px){.page-port .store21{max-height:9.7dvh}.pixels22{width:min(100%,42dvh)}}
+
+/* 同心群岛 */
+.passage23,.strip23,.tabs23{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:7px}
+.passage23 .tap{min-height:42px;border-radius:16px;color:#fffbea;background:linear-gradient(105deg,#146451,#198573);font-size:16px;font-weight:700;justify-content:center;padding:6px}
+.passage23 .dock26{background:linear-gradient(105deg,#125988,#117c99)}
+.passage23 .tap:before{content:"⚒";font-size:19px;margin-right:7px}.passage23 .dock26:before{content:"⚓"}
+.shell.page-crew{min-height:calc(100dvh - 32px);background:linear-gradient(#d6f3ea,#e3f4ff 58%,#fff2d1);padding:0 9px 9px}
+.shell.page-crew .header{min-height:43px;padding:6px}
+.shell.page-crew .body{max-width:650px;margin:auto;width:100%;padding:6px 8px;gap:9px}
+.crewHead{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.crewHead .col{align-items:center;text-align:center;min-width:0}
+.crewHead .strong{font-size:18px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:100%}
+.crewHead .note{font-size:13px}
+.page-crew .tap{padding:8px 11px;min-height:42px;font-size:15px;border-radius:15px}
+.tabs23{background:#b7ddda;padding:4px;border-radius:17px;gap:4px}
+.tabs23 .chip{background:transparent;color:#1b5358;padding:4px;border:none;font-weight:700}
+.tabs23 .selected{background:#fffdf4;color:#144962;box-shadow:0 3px 2px #2264782b}
+.desk23{display:flex;flex-direction:column;gap:10px;background:#fffdf5;border-radius:20px;border:1px solid #f3dab5;box-shadow:0 3px 0 #7959321c;padding:12px}
+.desk23 .note{line-height:1.45}
+.desk23 .pick15{width:100%;font-size:16px}
+.strip23 .tap{padding:7px 2px;min-width:0}
+.ocean26{align-self:center;position:relative;border-radius:22px;overflow:hidden;box-shadow:0 3px 0 #1e486f49;width:min(100%,70dvh)}
+.ocean26 canvas{width:100%;display:block}
+.pin26{display:flex;justify-content:center;align-items:center;position:absolute;transform:translate(-50%,-50%);width:26%;max-width:123px;min-height:35px;background:#fff6d8;border:2px solid #ba753c;box-shadow:0 3px 0 #8f572d;border-radius:22px;padding:3px 1px;cursor:pointer;color:#643c22;font-weight:bold;font-size:15px}
+.chosen26{background:#ffcf51;border-color:#fff8cb;box-shadow:0 3px 0 #b77029,0 0 0 3px #f6be43}
+.pin26:active{transform:translate(-50%,-44%)}
+.lane26{position:relative;background:#173e57;border-radius:14px;height:32px;margin:8px 7px 14px}
+.target26{position:absolute;top:1px;bottom:1px;background:repeating-linear-gradient(120deg,#6ed77a 0 7px,#56be6c 7px 14px);border-radius:5px}
+.float26{position:absolute;top:-4px;height:40px;width:14px;transform:translateX(-50%);background:linear-gradient(#ffd05c 44%,#e24130 44%);border-radius:10px;border:2px solid white}
+.page-crew .hook26{width:100%;font-size:18px;display:block;text-align:center}
+@media(max-width:650px),(max-height:785px){
+ .shell.page-crew .body{gap:7px;padding:4px 3px}.page-crew .tap{font-size:14px;min-height:38px;padding:6px 8px}
+ .page-crew .strip23 .tap,.page-crew .tabs23 .tap{padding:5px 1px}
+ .desk23{gap:7px;padding:10px}
+ .pin26{font-size:14px;min-height:31px}
+ .shell.page-island:has(.passage23) .map20{max-width:min(100%,48dvh)}
+ .shell.page-island:has(.passage23) .body{gap:6px}
+}
+@media(max-height:700px){
+ .shell.page-crew .body{gap:5px;padding:3px 1px}
+ .page-crew .tap{min-height:35px;padding:5px 7px;font-size:13px}
+ .shell.page-crew .header{min-height:34px;padding:3px}
+ .desk23{padding:8px;gap:5px;font-size:15px}.desk23 .note{font-size:13px}
+ .atlas26{max-width:min(100%,54dvh)}.view26{max-width:min(100%,52dvh)}
+ .shell.page-island:has(.passage23) .map20{max-width:min(100%,43dvh)}
+ .passage23 .tap{min-height:35px;font-size:14px;padding:5px}
+}
+.ocean26 .pin26:hover{transform:translate(-50%,-50%)}
+.art20 .pin20:hover{transform:translate(-50%,-37%)}
 #grove{margin:auto;border:0;border-radius:24px;padding:0 14px 14px;width:min(94vw,570px);max-height:88vh;overflow:auto;background:#f1f6ed;color:#1b423c;font:16px/1.55 system-ui;box-sizing:border-box;overscroll-behavior:contain}
 #grove::backdrop{background:#122c3bbc}
 #grove header{position:sticky;top:0;z-index:1;padding:14px 0 9px;background:#f1f6ed}
