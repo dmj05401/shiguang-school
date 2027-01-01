@@ -1395,8 +1395,9 @@ let activeGarden
   if(!visible.length)add(note('这个分组还没有专题。'))
   for(const a of visible)add(box('card masteryRow '+['','peach','sand','mint',''][a.r],[strong(a.k),box('skillMeter',[box('skillValue',[],null,{st:'width:'+(a.n?100*a.ok/a.n:0)+'%'})]),bar(note(filters[a.r]+' · '+a.ok+'/'+a.n+(a.n?' · '+Math.round(a.ok*100/a.n)+'%':'')),a.play&&btn('练一练',a.play,'chip'))]))
  }
+ const identity11=q=>JSON.stringify([q.t,q.a,q.gen==null?q.f:null,q.gen==null?q.v:null])
  const courseTag=q=>subjects[q.s[1]]+' · '+q.topic
- const adaptive=()=>p.coach||(p.coach={skills:{},level:1,recent:[],checks:{}})
+ const adaptive=()=>p.coach||(p.coach={skills:{},level:1,recent:[]})
  function catalog(){
   const totals=new Map()
   for(const l of Object.values(p.log))for(const [k,v] of Object.entries(l.topics||{})){
@@ -1424,10 +1425,10 @@ let activeGarden
    const i=+a.k.slice(1)
    for(let j=0;j<18;j++){
     const q=mathq(i,basic?0:adaptive().level,prev)
-    if(q.t!==last&&!prev.some(v=>v.t===q.t&&v.a===q.a))return q
+    if(identity11(q)!==last&&!prev.some(v=>v.t===q.t&&v.a===q.a))return q
    }
   }else{
-   const pool=mix(bank[a.k].qs.map((_,j)=>bankq(a.k,j))).filter(q=>q.t!==last&&!avoid.has(q.id))
+   const pool=mix(bank[a.k].qs.map((_,j)=>bankq(a.k,j))).filter(q=>identity11(q)!==last&&!avoid.has(q.id))
    return pool.sort((a,b)=>(p.seen[a.id.slice(1)]||0)-(p.seen[b.id.slice(1)]||0))[0]
   }
  }
@@ -1436,10 +1437,10 @@ let activeGarden
   const helped=z.hintAt===z.i&&z.hintId===q.id
   if(!ok||helped){v.stage=0;v.next=day()+1}
   else if(v.next==null){if(v.stage!==2)v.next=day()+1}
-  else if(v.next<=day()&&v.last!==q.t){
+  else if(v.next<=day()&&v.last!==identity11(q)){
    v.stage++;v.next=v.stage===1?day()+6:null
   }
-  v.last=q.t
+  v.last=identity11(q)
   if(q.gen!==undefined){
    memo.recent.push(ok&&!helped?1:0);memo.recent=memo.recent.slice(-4)
    if(memo.recent.length>=2&&memo.recent.slice(-2).every(x=>!x)){memo.level=Math.max(0,memo.level-1);memo.recent=[]}
@@ -1468,7 +1469,7 @@ let activeGarden
   const selected=pool.slice(0,count)
   if(run){
    const qs=[]
-   for(const a of selected){const q=sample(a,qs,test||a.why==='补基础');if(q)qs.push(q)}
+   for(const a of pool){if(qs.length>=count)break;const q=sample(a,qs,test||a.why==='补基础');if(q)qs.push(q)}
    if(!qs.length)return toast('当前没有可换的新题，请先复习错题。')
    return launch(qs,test?'起点评估':'智能每日练习')
   }
