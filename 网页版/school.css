@@ -432,6 +432,64 @@ div,span,img,input,video{box-sizing:border-box}
 @media(max-width:600px){.shell.page-pet,.shell.page-printer{padding-left:4px;padding-right:4px}.shell.page-pet .header,.shell.page-printer .header{padding:6px 12px;min-height:42px}.shell.page-pet .learner .note{max-width:86px}}
 .page-parent:has(.selector15) .body>.card:not(.paper15),.page-parent:has(.selector15) .body>.wide{display:none}
 @media(max-width:600px){.page-parent:has(.selector15) .body{gap:6px;padding-bottom:12px}.page-parent:has(.selector15) .mode15 .tap{min-height:38px;padding:6px;font-size:13px}}
+
+/* 生活岛与分龄知识卡 */
+.shell.page-life16 .body{max-width:690px;margin:auto;width:100%;padding:10px 12px 16px;gap:10px}
+.lifeHero,.mission17{background:linear-gradient(140deg,#d8f7e8,#fff1c3);border:1px solid #cae8ce;border-radius:22px;padding:15px;display:flex;align-items:center;gap:8px}
+.lifeHero .strong{color:#12594b;font-size:20px}
+.lifeHero:before{content:'🌻';font-size:34px}
+.lifeTabs,.lifeWeek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center;background:#edf5f0;border-radius:14px;padding:4px}
+.lifeTabs .tap{min-height:42px;font-size:14px;padding:0;border-radius:11px}
+.off16{background:transparent;color:#325954}
+.on16,.do16{color:white;background:#12675d;font-weight:700}
+.lifeWeek .col{gap:4px;align-items:center}
+.lifeWeek .note{font-size:12px}
+.lifeLine{display:grid;grid-template-columns:74px 1fr 62px;align-items:center;gap:8px;padding:9px;background:white;border:1px solid #d5e7df;border-radius:18px;line-height:1.33}
+.lifeLine .tap{padding:6px 2px;min-height:44px;border-radius:13px;font-size:15px}
+.voice16{background:#fff2cd;color:#654006}
+.done16{color:#116456;background:#daf3df}
+.timer16{text-align:center;font-size:clamp(50px,15vw,80px);font-variant-numeric:tabular-nums;font-weight:800;color:#116556;background:#eff9f4;border-radius:18px;padding:12px}
+.page-life16 .input{min-width:0;flex:1 1 auto}
+.page-life16 .bar .tap{flex-shrink:0}
+.page-parent .tabs6{grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}
+.page-parent .tabs6 .tap{padding:6px 0;min-height:40px}
+.habits16{display:none}
+.mission17{flex-direction:column;text-align:center}
+.stars17{font-size:26px;color:#c37f16}
+.deck17{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.deck17 .tap{min-height:64px;border-radius:18px;justify-content:center;overflow-wrap:anywhere;text-align:center;padding:12px}
+.miss17{background:#eceaed;color:#686064}
+:is(.page-classroom,.page-world,.page-album12) .pick15{width:100%;min-width:0;max-width:100%;text-overflow:ellipsis}
+@media(max-width:650px),(max-height:780px){
+ .shell.page-life16 .body,.shell.page-parent:has(.habits16) .body{gap:7px;padding:6px 9px 10px}
+ .lifeHero{padding:9px 10px}
+ .lifeLine{padding:6px;font-size:15px}
+ .lifeTabs .tap{font-size:13px;min-height:38px}
+ .page-life16 .card,.page-parent:has(.habits16) .card,.mission17{padding:11px;gap:8px}
+ .page-life16 .chip{padding:7px 9px}
+ .isleGrid .isleTile{min-height:clamp(65px,10dvh,86px);padding:5px;gap:3px}
+ .isleGrid .strong{font-size:14px;line-height:1.2}
+ .isleGrid .isleIcon{font-size:23px}
+ .page-travel .postcard{padding:10px;gap:7px}
+ .page-parent .tabs6 .tap{font-size:13px}
+}
+@media(max-width:355px){.lifeTabs .tap{font-size:12px}.lifeLine{grid-template-columns:66px 1fr 54px}.page-parent .tabs6{grid-template-columns:repeat(3,1fr)}}
+@media(max-height:710px) and (max-width:600px){
+ .page-world .isleGrid,.page-classroom .isleGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .page-world .isleTile,.page-classroom .isleTile{min-height:70px}
+ .page-world .studioHead,.page-classroom .studioHead{padding:6px 10px}
+ .shell:is(.page-world,.page-life16) .body{gap:5px;padding-top:4px}
+ .lifeHero:before{font-size:23px}.lifeHero{padding:5px 9px}
+ .lifeLine{padding:3px 6px}
+ .page-life16 .chip{padding:4px 8px;min-height:36px}
+ .page-world .short12 .tap,.page-world .chip{padding:6px 4px;min-height:36px}
+}
+@media(max-height:710px) and (max-width:600px){
+ .shell.page-home .grades .grade{min-height:46px;padding:2px 5px}
+ .shell.page-home .grade .gradeart{max-width:34px;max-height:34px}
+ .shell.page-home .places :is(.portal12,.haven){min-height:54px;padding:3px 2px}
+ .shell.page-home .body{gap:4px;padding-top:3px}
+}
 #grove{margin:auto;border:0;border-radius:24px;padding:0 14px 14px;width:min(94vw,570px);max-height:88vh;overflow:auto;background:#f1f6ed;color:#1b423c;font:16px/1.55 system-ui;box-sizing:border-box;overscroll-behavior:contain}
 #grove::backdrop{background:#122c3bbc}
 #grove header{position:sticky;top:0;z-index:1;padding:14px 0 9px;background:#f1f6ed}
