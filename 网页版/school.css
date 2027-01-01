@@ -226,6 +226,8 @@ div,span,img,input,video{box-sizing:border-box}
 .farmPlot.card{background:radial-gradient(circle at 85% 14%,#ffe29b 0 21px,transparent 22px),radial-gradient(ellipse 85% 38% at 15% 107%,#bfe3a4 0 99%,transparent 100%),linear-gradient(#d2f1ff,#f1fcdf 70%,#cdebb0);padding:20px 12px 26px;color:#154c40}
 .farmPlot .huge{font-size:56px;line-height:1.4;filter:drop-shadow(0 6px 3px #84582128)}
 .farmPlot .note{color:#25563d}.seeds.row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.seeds .tap{padding:14px 3px}
+
+.petStage{position:relative;width:fit-content;margin:auto}.petStage .hat{position:absolute;left:50%;transform:translateX(-50%) rotate(-9deg);top:-12px;font-size:37px}.petStage.stage3 img{filter:drop-shadow(0 0 10px #ffb730)}
 #grove{margin:auto;border:0;border-radius:24px;padding:0 14px 14px;width:min(94vw,570px);max-height:88vh;overflow:auto;background:#f1f6ed;color:#1b423c;font:16px/1.55 system-ui;box-sizing:border-box;overscroll-behavior:contain}
 #grove::backdrop{background:#122c3bbc}
 #grove header{position:sticky;top:0;z-index:1;padding:14px 0 9px;background:#f1f6ed}
