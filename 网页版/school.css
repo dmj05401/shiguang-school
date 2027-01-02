@@ -691,6 +691,61 @@ div,span,img,input,video{box-sizing:border-box}
 }
 .ocean26 .pin26:hover{transform:translate(-50%,-50%)}
 .art20 .pin20:hover{transform:translate(-50%,-37%)}
+/* 风铃岛旅行记 */
+.jetty21.paths28{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.paths28 .cross21{flex-direction:column;gap:1px;padding:3px 2px 5px;border-radius:13px}
+.paths28 .cross21 .store21,.paths28 .cross21 .vista28{width:100%;height:clamp(26px,5dvh,49px);max-width:none;border-radius:10px;overflow:hidden}
+.paths28 .cross21 canvas{width:100%;height:100%;object-fit:cover}
+.paths28 .cross21 .strong{font-size:clamp(12px,3.45vw,16px)}
+.side280{background:#c4efdb;color:#0d5f50}.side281{background:#ffe0d1;color:#873925}
+.shell.page-journey{min-height:calc(100dvh - 32px);padding:0 8px 5px;background:linear-gradient(#dcf4f2,#fff4de)}
+.shell.page-journey .body{max-width:630px;margin:auto;padding:6px 3px;gap:9px}
+.line28,.words28,.places28{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;align-items:stretch}
+.line28 .tap,.page-journey .tap{justify-content:center;min-height:41px;padding:5px;font-size:15px;font-weight:680}
+.line28.profile28{grid-template-columns:1fr 1.55fr 1fr;align-items:center}
+.page-journey .pick15{min-height:38px;width:100%;padding:5px 8px;font-size:15px}
+.profile28 .strong,.token28 .note{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vista28,.scene28{border-radius:19px;overflow:hidden;position:relative;background:#204861}
+.scene28 .vista28,.post28 .vista28{border-radius:0}
+.vista28 canvas{display:block;width:100%;height:auto}
+.caption28{display:flex;align-items:center;justify-content:space-between;padding:7px 13px;color:#ffedbf;font-size:13px}
+.caption28 .strong{color:#fff;font-size:17px;letter-spacing:1px}
+.script28,.post28,.token28,.word28{background:#fffdf6;box-shadow:0 3px 0 #8d5c2322;border:1px solid #ecdfc7;color:#284653;border-radius:16px}
+.script28{display:grid;gap:3px;padding:7px 14px 12px;font-size:16px;line-height:1.52}
+.script28 .tap{min-height:33px;padding:4px 12px;color:#9c4920;background:#ffedd0}
+.words28,.places28{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row}
+.post28{display:grid;text-align:center;overflow:hidden;padding:0 0 4px;gap:3px}
+.post28 .strong{font-size:14px}.places28 .active28{border-color:#00937d;box-shadow:0 0 0 1px #00937d}
+.token28,.word28{display:grid;gap:3px;padding:8px 3px;text-align:center}
+.word28 .strong{color:#086b74;font-size:19px}.token28 .strong{color:#923d26}
+.page-quiz .answers.pieces28{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+.page-quiz .pieces28 .choice{flex:1 0 auto;min-width:26%;max-width:100%;padding:8px;min-height:45px;justify-content:center;font-size:17px}
+.page-quiz .answers.options28{display:grid;gap:6px;grid-template-columns:1fr}
+.page-quiz .options28 .choice{min-height:48px;padding:8px 13px;font-size:17px}
+.page-quiz .play28{background:linear-gradient(110deg,#fff9e6,#fffdf8);padding:10px 14px;gap:6px}
+.page-quiz .play28 .question{font-size:20px}
+@media(max-height:735px){
+ .page-journey.shell .body,.page-quiz.shell:has(.play28) .body{gap:5px;padding:3px}
+ .shell.page-journey .header{min-height:42px;padding:3px 0}
+ .page-journey .tap,.page-journey .pick15,.line28 .tap{min-height:36px;font-size:14px}
+ .page-journey .vista28 canvas{max-height:22dvh;object-fit:cover}
+ .places28 .post28 .vista28 canvas{max-height:11.8dvh}
+ .script28{padding:5px 11px 7px;font-size:15px;line-height:1.4}
+ .caption28{padding:5px 10px}.page-quiz .options28 .choice{min-height:42px;font-size:16px}
+ .shell.page-island:has(.paths28) .map20{max-width:min(100%,39dvh)}
+}
+@media(max-width:370px){.page-journey .tap,.line28 .tap{font-size:13px}.profile28 .pick15{font-size:14px}.paths28 .cross21 .strong{font-size:12px}}
+
+.mosaic28{display:grid;grid-template-columns:1fr 1fr;gap:4px;border-radius:16px;overflow:hidden}
+.mosaic28.m283{grid-template-columns:repeat(3,minmax(0,1fr))}
+.piece28{border:0;padding:0;display:block;overflow:hidden;cursor:pointer;background:#1a7661}
+.piece28 .vista28{border-radius:3px;pointer-events:none}.piece28.held28 .vista28{transform:scale(.88);filter:brightness(1.18)}
+.page-journey .piece28 canvas{max-height:none}
+@media(prefers-reduced-motion:no-preference){
+ .scene28 .vista28 canvas{animation:arrive28 .65s ease-out}
+ .held28 .vista28{transition:transform .14s}
+ @keyframes arrive28{from{transform:scale(1.08);opacity:.65}to{transform:scale(1);opacity:1}}
+}
 #grove{margin:auto;border:0;border-radius:24px;padding:0 14px 14px;width:min(94vw,570px);max-height:88vh;overflow:auto;background:#f1f6ed;color:#1b423c;font:16px/1.55 system-ui;box-sizing:border-box;overscroll-behavior:contain}
 #grove::backdrop{background:#122c3bbc}
 #grove header{position:sticky;top:0;z-index:1;padding:14px 0 9px;background:#f1f6ed}
