@@ -746,6 +746,60 @@ div,span,img,input,video{box-sizing:border-box}
  .held28 .vista28{transition:transform .14s}
  @keyframes arrive28{from{transform:scale(1.08);opacity:.65}to{transform:scale(1);opacity:1}}
 }
+/* 星图航线 */
+.gate31,.row31,.team31{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:6px;align-items:center}
+.gate31 .route31{justify-content:center;min-height:42px;font-weight:800;font-size:clamp(14px,3.7vw,18px);color:#fffce0;border-radius:14px;box-shadow:inset 0 -3px #29223a22;padding:6px 1px}
+.door310{background:linear-gradient(110deg,#a95517,#c26313)}.door311{background:linear-gradient(110deg,#633974,#865297)}.door312{background:linear-gradient(110deg,#036189,#058586)}
+.shell.page-harbor{min-height:calc(100dvh - 32px);padding:0 8px 4px;background:linear-gradient(#cdeee8,#fff3dc)}
+.shell.page-harbor .body,.shell.page-quiz:has(.prompt31,.art31water,.result31) .body{max-width:635px;padding:4px 2px;gap:8px;margin:auto}
+.shell.page-harbor .pick15{padding:5px 8px;min-height:40px;font-size:15px;width:100%}
+.page-harbor .tap,.row31 .tap,.team31 .tap,.page-quiz:has(.prompt31) .chip{justify-content:center;min-height:41px;font-size:15px;font-weight:700;padding:6px 3px}
+.row31>.strong{text-align:center;white-space:nowrap}
+.portArt31{position:relative;border-radius:19px;overflow:hidden;box-shadow:0 3px #14235618}
+.portArt31 canvas{display:block;width:100%;height:auto}
+.brief31,.clue31,.result31,.excerpt31,.prompt31,.clueLine31{display:block;line-height:1.5;border-radius:15px;color:#344258;padding:10px 13px;background:#fffcf3;box-shadow:0 3px #85532c16;font-size:16px}
+.clue31,.result31{display:grid;gap:6px;background:#fff3d1}
+.clueLine31{color:#6e380f;background:#ffefcd}
+.prompt31{font-size:18px;font-weight:700}
+.episode31{color:#394061}
+.articles31,.list31{display:grid;gap:5px}
+.team31{grid-template-columns:.6fr 1fr 1fr;background:white;border-radius:14px;padding:3px 6px}
+.team31 .tap{font-size:13px;white-space:nowrap;overflow:hidden}
+.articles31,.fishbook31,.catchChoices31{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.fin31{background:#fff;border-radius:16px;padding:3px 3px 6px;display:grid;gap:2px;overflow:hidden;text-align:center}
+.fin31 .portArt31{border-radius:14px;box-shadow:none}
+.catchChoices31 .fin31 canvas{object-fit:cover;height:clamp(56px,10dvh,110px)}
+.catchChoices31 .fin31{position:relative}
+.catchChoices31 .fin31 .strong{position:absolute;top:5px;left:5px;font-size:18px}
+.maze31{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:9px;border-radius:18px;background:linear-gradient(120deg,#378f8c,#246789)}
+.maze31 .stone31{min-height:clamp(42px,7.4dvh,59px);border-radius:14px;color:#184553;background:#fff5d1;box-shadow:inset 0 -4px #8c501e2b;justify-content:center;font-weight:750;font-size:20px}
+.maze31 .visited31{background:#85d59a}.maze31 .now31{background:#ffbe43}
+.lane31{margin:10px 10px 20px;border-radius:20px;background:#2788a5;position:relative;height:27px}
+.target31{background:#ffcb37;position:absolute;inset-block:0;border-inline:3px solid #fff8c8}
+.bob31{position:absolute;top:-8px;width:19px;border-radius:14px;border:3px solid white;height:42px;background:linear-gradient(#d63f35 46%,#fff 46%,#fff 56%,#164666 56%);transform:translateX(-50%);box-shadow:0 3px 6px #1236}
+.bite31 .tap{width:100%;min-height:49px}
+@media(max-height:800px){
+ .page-island.shell:has(.gate31) .body{gap:5px}
+ .page-island.shell:has(.gate31) .map20{max-width:min(100%,36dvh)}
+ .shell.page-harbor .body,.shell.page-quiz:has(.prompt31,.art31water,.result31) .body{gap:5px}
+ .shell.page-harbor .header{padding:4px 0;min-height:42px}
+ .page-harbor .tap,.row31 .tap,.team31 .tap,.page-quiz:has(.prompt31) .chip,.shell.page-harbor .pick15{min-height:37px;font-size:14px}
+ .brief31,.clue31,.result31,.excerpt31,.prompt31,.clueLine31{font-size:15px;padding:7px 10px}
+ .page-harbor .portArt31 canvas,.page-quiz .portArt31 canvas{max-height:22dvh;object-fit:contain;background:#286985}
+ .page-quiz .catchChoices31 .portArt31 canvas{object-fit:cover}
+}
+@media(max-height:680px){
+ .page-island.shell:has(.gate31) .map20{max-width:min(100%,31dvh)}
+ .gate31 .route31{min-height:36px}
+ .page-island.shell:has(.gate31) .body{gap:4px}
+ .page-harbor .portArt31 canvas,.page-quiz .portArt31 canvas{max-height:20dvh}
+ .shell.page-quiz:has(.prompt31) .header{min-height:38px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .art31water canvas{animation:rise31 .36s both}
+ .fin31:active,.stone31:active{transform:scale(.95)}
+ @keyframes rise31{from{opacity:.7;transform:translateY(3px)}to{opacity:1;transform:none}}
+}
 #grove{margin:auto;border:0;border-radius:24px;padding:0 14px 14px;width:min(94vw,570px);max-height:88vh;overflow:auto;background:#f1f6ed;color:#1b423c;font:16px/1.55 system-ui;box-sizing:border-box;overscroll-behavior:contain}
 #grove::backdrop{background:#122c3bbc}
 #grove header{position:sticky;top:0;z-index:1;padding:14px 0 9px;background:#f1f6ed}
